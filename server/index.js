@@ -30,11 +30,9 @@ app.use(express.urlencoded({ extended: true }));
 app.set('view engine', 'ejs');
 app.set('views', __dirname + '/views');
 
-
-app.use('/', indexRouters);
 app.use('/auth', authRouters);
 app.use('/club', clubRouters);
-
+app.use('/', indexRouters);
 
 app.listen(port, () => {
     console.log(`Server is running on port ${port}`);
