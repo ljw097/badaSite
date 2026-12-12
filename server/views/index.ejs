@@ -1,5 +1,1047 @@
 <%- include('partials/header') %>
-<%- include('partials/navbar') %>
+<%- include('partials/navbar') %><!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BADA — Bugil Academy Developers Association</title>
+<meta name="description" content="BADA, 북일고등학교 개발자 동아리. 넓고 깊은 컴퓨터공학 속으로.">
+<meta name="theme-color" content="#86d6d6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&display=swap">
+<style>
+:root{
+  --ink:#0a2230; --ink2:#2f4757; --ink3:#5f7686;
+  --sea:#0a8fa6; --paper:#f7f9f8; --line:rgba(10,34,48,.12); --line2:rgba(10,34,48,.28);
+  --nav:64px; --g:clamp(18px,4vw,56px);
+  --sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.2,.7,.1,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;scroll-behavior:smooth;scroll-padding-top:var(--nav)}
+body{overflow-x:hidden;font-size:16px;line-height:1.7;word-break:keep-all}
+body.locked{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--sea);outline-offset:3px}
+.mono{font-family:var(--mono)}
+.lbl{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+
+/* NAV */
+.nav{position:fixed;inset:0 0 auto 0;height:var(--nav);z-index:50;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 var(--g);transition:background .4s,border-color .4s;background:rgba(247,249,248,.62);backdrop-filter:blur(12px) saturate(140%);-webkit-backdrop-filter:blur(12px) saturate(140%);border-bottom:1px solid rgba(10,34,48,.1)}
+.nav.solid{background:rgba(247,249,248,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom-color:var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-weight:600;font-size:17px;letter-spacing:.02em}
+.brand svg{display:block}
+.links{display:flex;gap:28px}
+.links a{font-size:14px;color:var(--ink2);display:flex;gap:7px;align-items:baseline;padding:6px 0;border-bottom:1px solid transparent;transition:color .25s,border-color .25s}
+.links a span{font-family:var(--mono);font-size:10.5px;color:var(--ink3)}
+.links a:hover,.links a.on{color:var(--ink);border-bottom-color:var(--ink)}
+.nav-r{justify-self:end;display:flex;gap:10px;align-items:center}
+.login-l{font-size:14px;color:var(--ink2);padding:9px 6px}.login-l:hover{color:var(--ink)}
+.join{font-size:14px;font-weight:500;padding:9px 16px;background:var(--ink);color:#fff;border-radius:2px;transition:background .25s}
+.join:hover{background:#000}
+.burger{display:none;font-family:var(--mono);font-size:12px;letter-spacing:.08em;padding:9px 12px;border:1px solid var(--line2);border-radius:2px;background:rgba(255,255,255,.6)}
+
+/* HERO */
+html{background:#86d6d6}
+.hero{position:relative;height:100vh;height:100svh;min-height:620px;overflow:hidden}
+#sea{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0;pointer-events:none}
+.hero>*:not(#sea){z-index:1}
+main,footer{position:relative;z-index:1}
+.plunge{height:8vh;height:8svh}
+#about{padding-top:clamp(56px,8vh,96px)}
+.no-gl #sea{display:none}
+.no-gl body{background:linear-gradient(#c6efe9,#6ccdd2 25%,#1d95ad 50%,#0a3550 75%,#03121c)}
+.hero-in{background:rgba(247,249,248,.84);padding:clamp(22px,2.6vw,38px);backdrop-filter:blur(8px) saturate(120%);-webkit-backdrop-filter:blur(8px) saturate(120%)}
+.hero-in{position:absolute;left:50%;top:calc(var(--nav) + clamp(28px,7vh,80px));transform:translateX(-50%);width:min(680px,calc(100% - 2*var(--g)));text-align:center;pointer-events:none;--qh:84px}
+.hero-in .coord{justify-content:center}.hero-in .coord::after{content:"";width:28px;height:1px;background:var(--ink)}
+.hero-in .lede{margin:0 auto}.hero-in .ctas{justify-content:center}
+.hero-in>*{pointer-events:auto}
+.coord{font-family:var(--mono);font-size:12.5px;font-weight:500;color:var(--ink);letter-spacing:.04em;display:flex;gap:14px;align-items:center}
+.coord::before{content:"";width:28px;height:1px;background:var(--ink)}
+h1{font-family:var(--mono);font-weight:500;font-size:clamp(72px,11vw,168px);line-height:.92;letter-spacing:-.06em;margin:18px 0 22px;color:var(--ink)}
+.lede{font-size:clamp(17px,1.55vw,21px);font-weight:500;color:var(--ink);max-width:500px;line-height:1.6}
+.ctas{display:flex;gap:8px;margin-top:28px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:14px;font-size:15px;font-weight:500;padding:13px 20px;border-radius:2px;transition:background .25s,color .25s}
+.btn .k{font-family:var(--mono);font-size:12px;opacity:.6}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.dark:hover{background:#000}
+.btn.line{border:1px solid var(--ink);color:var(--ink);background:rgba(247,249,248,.85)}
+.btn.line:hover{background:var(--ink);color:#fff}
+.hint{position:absolute;right:var(--g);top:calc(var(--nav) + 22px);font-family:var(--mono);font-size:12px;color:var(--ink);background:rgba(247,249,248,.9);padding:7px 12px;display:flex;gap:10px;align-items:center;transition:opacity .8s;pointer-events:none}
+.hint .ring{width:8px;height:8px;background:var(--sea);position:relative}
+.hint .ring::after{content:"";position:absolute;inset:0;border:1px solid var(--sea);animation:rip 1.8s ease-out infinite}
+@keyframes rip{to{transform:scale(2.4);opacity:0}}
+.hint.gone{opacity:0}
+.quick{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(247,249,248,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(10,34,48,.18)}
+.qc{padding:18px var(--g) 20px;border-right:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-end;transition:background .25s}
+.qc:first-child{padding-left:var(--g)}
+.qc:last-child{border-right:0}
+.qc:hover{background:rgba(255,255,255,.75)}
+.qc .d{font-family:var(--mono);font-size:12px;color:var(--sea)}
+.qc b{display:block;font-weight:500;font-size:16px;margin-top:4px}
+.qc .ar{font-family:var(--mono);font-size:14px;color:var(--ink3);transition:transform .3s var(--ease),color .25s}
+.qc:hover .ar{transform:translateY(3px);color:var(--ink)}
+
+/* 수심계 */
+.gauge{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:40;display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;color:var(--ink2);pointer-events:none;transition:opacity .5s}
+.gauge .scale{width:8px;height:220px;background:repeating-linear-gradient(to bottom,var(--line2) 0 1px,transparent 1px 11px);position:relative}
+.gauge .needle{position:absolute;right:-2px;width:14px;height:1px;background:var(--ink);top:0;transition:top .2s linear}
+.gauge .val{width:62px;text-align:right}
+.gauge.top{opacity:0}
+.gauge.dark{color:#b7c7cd}.gauge.dark .scale{background:repeating-linear-gradient(to bottom,rgba(233,241,241,.3) 0 1px,transparent 1px 11px)}.gauge.dark .needle{background:#e9f1f1}
+@media (max-width:1439px){.gauge{display:none}}
+
+/* INTRO */
+#intro{position:fixed;inset:0;z-index:100;background:#03141f;cursor:pointer;transition:opacity 1s ease,visibility 1s}
+#intro video{width:100%;height:100%;object-fit:cover;display:block}
+#intro.gone{opacity:0;visibility:hidden;pointer-events:none}
+.intro-ui{position:absolute;inset:auto 0 0 0;padding:22px var(--g);display:flex;justify-content:space-between;align-items:center;color:#fff;font-family:var(--mono);font-size:12px;letter-spacing:.06em;background:linear-gradient(transparent,rgba(0,0,0,.45))}
+.pill{border:1px solid rgba(255,255,255,.45);padding:6px 12px;border-radius:2px;color:#fff;font-family:var(--mono);font-size:12px}
+.intro-prog{position:absolute;left:0;bottom:0;height:2px;width:0;background:#86e8e0}
+
+/* SECTIONS — 수심 */
+.sec{padding:clamp(110px,16vh,180px) var(--g);--hov:rgba(255,255,255,.5);--panel:rgba(247,249,248,.84)}
+.deep{--panel:rgba(3,17,26,.72);--ink:#f3f8f8;--ink2:#d3e2e6;--ink3:#9dbac3;--sea:#8ae6e2;--line:rgba(238,245,245,.14);--line2:rgba(238,245,245,.32);--hov:rgba(255,255,255,.05);color:var(--ink)}
+.wrap{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:180px 1fr;gap:clamp(24px,4vw,60px)}
+.depth{font-family:var(--mono);position:sticky;top:calc(var(--nav) + 30px);align-self:start}
+.depth b{display:block;font-weight:500;font-size:clamp(26px,2.6vw,36px);letter-spacing:-.03em;line-height:1}
+.depth span{display:block;margin-top:10px;font-size:12.5px;color:var(--ink2)}
+h2{font-weight:500;font-size:clamp(30px,3.8vw,50px);letter-spacing:-.035em;line-height:1.28}
+h2 em{font-style:normal;color:var(--ink3)}
+.sub{font-size:clamp(16px,1.25vw,18px);color:var(--ink2);margin-top:20px;max-width:620px;font-weight:400;line-height:1.85}
+.body{min-width:0;background:var(--panel);padding:clamp(26px,3.2vw,48px);backdrop-filter:blur(8px) saturate(120%);-webkit-backdrop-filter:blur(8px) saturate(120%)}
+.depth{background:var(--panel);padding:18px 20px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+.rows{margin-top:56px;border-top:1px solid var(--line2)}
+.row{display:grid;grid-template-columns:70px 200px 1fr;gap:20px;padding:22px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.row .n{font-family:var(--mono);font-size:12px;color:var(--ink3)}
+.row h4{font-weight:500;font-size:19px}
+.row p{color:var(--ink2);font-size:15px}
+
+.grid4{margin-top:56px;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line2);border-left:1px solid var(--line)}
+.tr{padding:26px 22px 28px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;min-height:300px;transition:background .3s}
+.tr:hover{background:var(--hov)}
+.tr .sym{font-family:var(--mono);font-size:30px;font-weight:500;letter-spacing:-.04em;color:var(--sea);line-height:1}
+.tr h4{font-weight:500;font-size:19px;margin:34px 0 8px}
+.tr p{color:var(--ink2);font-size:14.5px;flex:1}
+.tr .st{font-family:var(--mono);font-size:11.5px;color:var(--ink3);margin-top:18px;line-height:1.8}
+
+.plist{margin-top:56px;border-top:1px solid var(--line2)}
+.pj{display:grid;grid-template-columns:70px 1fr 1.3fr 1fr 90px;gap:20px;padding:26px 0;border-bottom:1px solid var(--line);align-items:baseline;transition:padding .35s var(--ease),background .3s}
+.pj:hover{padding-left:12px;background:var(--hov)}
+.pj .n{font-family:var(--mono);font-size:12px;color:var(--ink3)}
+.pj h4{font-weight:500;font-size:20px;letter-spacing:-.01em}
+.pj p{color:var(--ink2);font-size:15px}
+.pj .stk{font-family:var(--mono);font-size:12px;color:var(--ink3)}
+.pj .s{font-family:var(--mono);font-size:11.5px;justify-self:end}
+.pj .s.live{color:#0f7a5a}.deep .pj .s.live{color:#8ef0bf}.pj .s.build{color:var(--sea)}.pj .s.arch{color:var(--ink3)}
+
+.log{margin-top:56px;border-top:1px solid var(--line2)}
+.ev{display:grid;grid-template-columns:110px 200px 1fr;gap:20px;padding:20px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.ev .m{font-family:var(--mono);font-size:13px;color:var(--sea)}
+.ev h4{font-weight:500;font-size:18px}
+.ev p{color:var(--ink2);font-size:15px}
+
+/* 가장 깊은 곳 */
+#recruit .btn.dark{background:#eef5f5;color:#06202c;margin-top:34px}
+#recruit .btn.dark:hover{background:#fff}
+.faq{margin-top:56px;border-top:1px solid rgba(233,241,241,.25)}
+.faq details{border-bottom:1px solid rgba(233,241,241,.14);padding:20px 0}
+.faq summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:70px 1fr 20px;gap:20px;font-size:17px;font-weight:500}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .n{font-family:var(--mono);font-size:12px;color:#7f97a3;padding-top:4px}
+.faq summary::after{content:"+";font-family:var(--mono);color:#7f97a3;transition:transform .3s var(--ease)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{color:#b7c7cd;font-size:15px;margin:8px 0 0 90px}
+
+footer{background:transparent;color:#b7c7cd;padding:56px var(--g) 30px;border-top:1px solid rgba(233,241,241,.08)}
+.foot{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px}
+.foot .wm{font-family:var(--mono);font-weight:500;font-size:clamp(48px,7vw,96px);letter-spacing:-.06em;line-height:1;color:#e9f1f1}
+.foot h6{font-family:var(--mono);font-size:11.5px;color:#7f97a3;font-weight:400;letter-spacing:.08em;margin-bottom:12px}
+.foot a{display:block;padding:3px 0;font-size:14.5px}
+.foot a:hover{color:#fff}
+.legal{max-width:1200px;margin:44px auto 0;padding-top:18px;border-top:1px solid rgba(233,241,241,.1);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;color:#6f8793}
+
+@media (max-width:980px){
+  .links{display:none}.burger{display:block}.nav{grid-template-columns:1fr auto}
+  .links.open{display:flex;flex-direction:column;gap:0;position:absolute;top:var(--nav);left:0;right:0;background:var(--paper);border-bottom:1px solid var(--line);padding:6px var(--g)}
+  .links.open a{padding:12px 0;border-bottom:1px solid var(--line)}
+  .gauge{display:none}
+  .wrap{grid-template-columns:1fr}.depth{position:static}
+  .grid4{grid-template-columns:1fr 1fr}
+  .pj{grid-template-columns:50px 1fr 80px}.pj p,.pj .stk{display:none}
+  .quick{grid-template-columns:1fr 1fr}.qc:nth-child(2){border-right:0}.qc:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .hero-in{--qh:150px}
+}
+@media (max-width:640px){
+  :root{--nav:58px}
+  .hero-in{width:calc(100% - 20px);top:calc(var(--nav) + 18px)}
+  .nav .join{display:none}
+  .hint{display:none}
+  .row,.ev{grid-template-columns:56px 1fr}.row p,.ev p{grid-column:2}
+  .grid4{grid-template-columns:1fr}.tr{min-height:0}
+  .faq summary{grid-template-columns:40px 1fr 16px}.faq p{margin-left:60px}
+  .foot{grid-template-columns:1fr}
+  .qc{padding:14px 18px}.qc b{font-size:14.5px}
+  h1{margin:14px 0 16px}
+}
+@media (max-width:640px){.login-l{display:none}}
+</style>
+</head>
+<body class="locked">
 
 
+
+<div id="intro" role="button" aria-label="인트로 영상, 클릭하면 건너뜁니다">
+  <video id="introVideo" muted playsinline autoplay preload="auto"></video>
+  <div class="intro-ui"><span hidden="true">BADA</span><span style="display:flex;gap:10px;align-items:center"><button class="pill" id="snd" type="button" hidden="true">SOUND OFF</button><span class="pill" hidden="true">CLICK TO SKIP</span></span></div>
+  <div class="intro-prog" id="introProg" hidden="true"></div>
+</div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="BADA 홈"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x=".5" y=".5" width="21" height="21" stroke="#0a2230"/><path d="M3 13c1.6 0 1.6-2 3.2-2s1.6 2 3.2 2 1.6-2 3.2-2 1.6 2 3.2 2 1.6-2 3.2-2" stroke="#0a8fa6" stroke-width="1.4"/></svg>BADA</a>
+  <nav class="links" id="links">
+    <a href="#about"><span>0m</span>소개</a><a href="#tracks"><span>10m</span>트랙</a><a href="#projects"><span>30m</span>프로젝트</a><a href="#activities"><span>60m</span>활동</a><a href="/calendar" data-r="calendar"><span>◷</span>일정</a><a href="#recruit"><span>∞</span>모집</a>
+  </nav>
+  <div class="nav-r"><a class="login-l" href="/login" data-r="login">로그인</a><a class="join" href="/apply" data-r="apply">지원하기</a><button class="burger" id="burger" type="button" aria-label="메뉴 열기">MENU</button></div>
+</header>
+
+<section class="hero" id="top">
+  <canvas id="sea" aria-label="물결이 이는 얕은 바다. 바닥에 코드가 새겨져 있다. 마우스나 손가락으로 물결을 만들 수 있다."></canvas>
+  <div class="hint" id="hint"><span class="ring"></span>물 위를 움직여 보세요</div>
+  <div class="hero-in">
+    <div class="coord">Bugil Academy Developers Association</div>
+    <h1>BADA</h1>
+    <p class="lede">북일고 개발자 동아리 바다.<br>넓고 깊은 컴퓨터공학 속으로, 같이 들어갑니다.</p>
+    <div class="ctas"><a class="btn dark" href="#recruit">지원하기 <span class="k">∞</span></a><a class="btn line" href="#about">잠수 시작 <span class="k">↓</span></a></div>
+  </div>
+  <nav class="quick" aria-label="바로가기">
+    <a class="qc" href="#tracks"><span><span class="d">−10m</span><b>트랙</b></span><span class="ar">↓</span></a>
+    <a class="qc" href="#projects"><span><span class="d">−30m</span><b>프로젝트</b></span><span class="ar">↓</span></a>
+    <a class="qc" href="#activities"><span><span class="d">−60m</span><b>활동</b></span><span class="ar">↓</span></a>
+    <a class="qc" href="#recruit"><span><span class="d">−∞</span><b>모집</b></span><span class="ar">↓</span></a>
+  </nav>
+</section>
+
+<div class="gauge top" id="gauge" aria-hidden="true"><span class="val" id="gval">0.0 m</span><span class="scale"><i class="needle" id="gneedle"></i></span></div>
+
+<div class="plunge" id="plunge" aria-hidden="true"></div>
+<main>
+  <section class="sec" id="about" data-depth="0">
+    <div class="wrap">
+      <div class="depth"><b>0 m</b><span>수면 · 소개</span></div>
+      <div class="body rv">
+        <h2>컴퓨터공학은 바다처럼 넓고 깊습니다.<br><em>그래서 혼자 말고, 같이 들어갑니다.</em></h2>
+        <p class="sub">BADA는 북일고등학교의 개발자 동아리입니다. 처음이라면 얕은 물에서 시작해도 괜찮습니다. 직접 만들고, 세상에 내보내고, 배운 것을 나누면서 조금씩 더 깊은 곳까지 내려갑니다.</p>
+        <div class="rows">
+          <div class="row"><span class="n">01</span><h4>만든다</h4><p>읽기보다 만들기. 모든 개념은 돌아가는 코드로 확인합니다.</p></div>
+          <div class="row"><span class="n">02</span><h4>내보낸다</h4><p>로컬에서 끝나지 않게. 배포하고, 실제로 누군가 쓰게 만듭니다.</p></div>
+          <div class="row"><span class="n">03</span><h4>나눈다</h4><p>세미나와 코드 리뷰로 배운 것을 나누고, 다음 기수에게 남깁니다.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="tracks" data-depth="10">
+    <div class="wrap">
+      <div class="depth"><b>−10 m</b><span>트랙</span></div>
+      <div class="body rv">
+        <h2>어디까지 내려갈지는<br><em>직접 고릅니다.</em></h2>
+        <p class="sub">네 개의 트랙, 각자의 속도. 처음이라면 기초부터, 이미 헤엄칠 줄 안다면 바로 깊은 곳으로.</p>
+        <div class="grid4">
+          <div class="tr"><span class="sym">&lt;/&gt;</span><h4>Web &amp; App</h4><p>HTML·CSS·JS부터 서버, 데이터베이스, 배포까지. 한 학기에 서비스 하나를 완성합니다.</p><span class="st">TypeScript · React · Node.js</span></div>
+          <div class="tr"><span class="sym">O(n)</span><h4>Algorithm</h4><p>자료구조와 알고리즘을 체계적으로. 주간 문제 풀이와 리뷰로 대회를 준비합니다.</p><span class="st">C++ · Python · BOJ</span></div>
+          <div class="tr"><span class="sym">∇f</span><h4>AI &amp; Data</h4><p>데이터 분석에서 모델 학습, 서빙까지. 수식은 코드로 확인하고 결과는 데모로 보여줍니다.</p><span class="st">PyTorch · NumPy · Pandas</span></div>
+          <div class="tr"><span class="sym">$_</span><h4>Systems</h4><p>리눅스, 네트워크, 컴퓨터 구조, 보안. 화면 아래에서 일어나는 일을 파고듭니다.</p><span class="st">Linux · C · CTF</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec deep" id="projects" data-depth="30">
+    <div class="wrap">
+      <div class="depth"><b>−30 m</b><span>프로젝트</span></div>
+      <div class="body rv">
+        <h2>말보다,<br><em>만든 것으로.</em></h2>
+        <p class="sub">교내에서 실제로 쓰이는 서비스를 직접 설계하고 운영합니다.</p>
+        <div class="plist" id="plist"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec deep" id="activities" data-depth="60">
+    <div class="wrap">
+      <div class="depth"><b>−60 m</b><span>활동</span></div>
+      <div class="body rv">
+        <h2>1년의 잠수 기록.</h2>
+        <p class="sub">같은 리듬으로 꾸준히. 매년 이렇게 흘러갑니다.</p>
+        <div class="log">
+          <div class="ev"><span class="m">03</span><h4>출항</h4><p>오리엔테이션과 트랙 배정</p></div>
+          <div class="ev"><span class="m">04 — 06</span><h4>정기 세션</h4><p>트랙별 세션, 과제, 코드 리뷰</p></div>
+          <div class="ev"><span class="m">07</span><h4>해커톤</h4><p>팀을 꾸려 서비스 하나를 끝까지</p></div>
+          <div class="ev"><span class="m">09 — 10</span><h4>프로젝트</h4><p>실사용자를 위한 개발과 배포</p></div>
+          <div class="ev"><span class="m">11</span><h4>전시</h4><p>축제 전시와 시연</p></div>
+          <div class="ev"><span class="m">12</span><h4>회고</h4><p>기록을 남기고 다음 기수에게</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec deep" id="recruit" data-depth="999">
+    <div class="wrap">
+      <div class="depth"><b>−∞</b><span>모집</span></div>
+      <div class="body rv">
+        <h2>여기서부터는<br><em>당신이 들어올 차례입니다.</em></h2>
+        <p class="sub">코딩을 처음 해봐도, 이미 잘해도 좋습니다. 바다에 들어가 보고 싶은 마음이면 충분합니다.</p>
+        <a class="btn dark" id="applyBtn" href="#">지원서 작성하기 <span class="k">→</span></a>
+        <div class="faq">
+          <details open><summary><span class="n">Q1</span>코딩을 한 번도 안 해봤는데 괜찮나요?</summary><p>네. 입문자를 위한 기초 과정이 있습니다.</p></details>
+          <details><summary><span class="n">Q2</span>어떤 학년이 지원할 수 있나요?</summary><p>모집 대상과 일정은 매 학기 공지로 안내합니다.</p></details>
+          <details><summary><span class="n">Q3</span>노트북이 꼭 있어야 하나요?</summary><p>있으면 좋지만 필수는 아닙니다.</p></details>
+          <details><summary><span class="n">Q4</span>활동은 얼마나 자주 하나요?</summary><p>트랙별 정기 세션이 있고, 프로젝트 기간엔 팀별로 조율합니다.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot">
+    <div><div class="wm">BADA_</div><p style="margin-top:12px">Bugil Academy Developers Association</p></div>
+    <div><h6>MENU</h6><a href="#about">소개</a><a href="#tracks">트랙</a><a href="#projects">프로젝트</a><a href="#activities">활동</a><a href="#recruit">모집</a></div>
+    <div><h6>CONTACT</h6><a id="lGit" href="#">GitHub</a><a id="lInsta" href="#">Instagram</a><a id="lMail" href="#">Email</a></div>
+  </div>
+  <div class="legal"><span>© <span id="yr"></span> BADA</span><span>첫 화면의 물은 영상이 아닙니다. 브라우저가 파동 방정식을 매 프레임 직접 풉니다.</span></div>
+</footer>
+
+<script>
+/* ══════════ CONFIG — 여기만 바꾸면 됩니다 ══════════ */
+const CONFIG = {
+  introVideo: "/public/bada.mp4",   // "" 이면 인트로 생략
+  /* (선택) 실사 영상 — 경로를 넣으면 해당 구간 배경으로 합성. 기본은 비움 = 코드로 그린 바다·고래·물고기 사용
+     영상: 소리 없는 mp4/webm, 1080p 이하, 10~20초 루프 권장 */
+  media: {
+    shallow: "",   // 얕은 바다: 수면에서 내려오는 빛내림, 맑은 물 (소개·트랙 구간)
+    whale:   "",     // 혹등고래가 지나가는 수중 영상 (프로젝트·활동 구간)
+    abyss:   ""      // 심해: 어두운 물, 부유물 (모집 구간)
+  },
+  introOncePerSession: false,
+  applyUrl: "/apply", routes: { login: "/login", calendar: "/calendar", apply: "/apply" }, github: "#", instagram: "#", email: "mailto:bada@example.com",
+  projects: [
+    { name:"BADA Judge", desc:"교내 온라인 저지. 문제를 올리고, 코드를 채점합니다.", stack:"Go · Docker · Redis", status:"live" },
+    { name:"Tide",       desc:"동아리 출결과 과제를 한곳에서 관리하는 대시보드.", stack:"Next.js · PostgreSQL", status:"live" },
+    { name:"Lighthouse", desc:"교내 분실물을 사진으로 등록하고 찾아주는 서비스.", stack:"React Native · Firebase", status:"build" },
+    { name:"급식 알리미", desc:"매일 아침 급식과 시간표를 알려주는 디스코드 봇.", stack:"Python · discord.py", status:"arch" }
+  ],
+  /* 바다 밑에 새겨질 코드 */
+  seabedCode: [
+    "// BADA — Bugil Academy Developers Association",
+    "import { Sea } from \"bugil\";",
+    "",
+    "const bada = new Sea({ depth: Infinity });",
+    "",
+    "bada.on(\"wave\", async (idea) => {",
+    "  const app = await build(idea);",
+    "  return app.ship();",
+    "});",
+    "",
+    "while (curious) {",
+    "  learn(); make(); share();",
+    "}",
+    "",
+    "export default bada;"
+  ]
+};
+const Q=new URLSearchParams(location.search), DEBUG=Q.has('debug');
+const $=id=>document.getElementById(id);
+
+/* ══════════ WATER: GPU 파동 시뮬레이션 + 굴절 + 코스틱 ══════════ */
+const VS=`#version 300 es
+void main(){ vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2)); gl_Position=vec4(p*2.-1.,0.,1.); }`;
+
+const SIM=`#version 300 es
+precision highp float;
+uniform sampler2D uPrev; uniform vec2 uTex; uniform vec4 uDrop; uniform float uAsp;
+out vec4 o;
+void main(){
+  vec2 uv=gl_FragCoord.xy*uTex;
+  vec4 s=texture(uPrev,uv);
+  if(uDrop.w!=0.){
+    vec2 d=(uv-uDrop.xy)*vec2(uAsp,1.); float l=length(d)/uDrop.z;
+    if(l<1.) s.r+=uDrop.w*(.5+.5*cos(l*3.14159265));
+    o=s; return;
+  }
+  float avg=(texture(uPrev,uv+vec2(uTex.x,0.)).r+texture(uPrev,uv-vec2(uTex.x,0.)).r
+            +texture(uPrev,uv+vec2(0.,uTex.y)).r+texture(uPrev,uv-vec2(0.,uTex.y)).r)*.25;
+  s.g+=(avg-s.r)*2.; s.g*=.992; s.r+=s.g; s.r*=.998;
+  o=s;
+}`;
+
+const FS=`#version 300 es
+precision highp float;
+out vec4 fragColor;
+uniform sampler2D uSim,uText; uniform vec2 uRes,uST; uniform float uTime,uAsp,uSimOn,uFade,uDive; uniform vec2 uTxScale,uMouse; uniform vec4 uCY; uniform sampler2D uV0,uV1,uV2; uniform vec3 uVOn,uVAsp;
+
+float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123); }
+float noise(vec2 p){ vec2 i=floor(p),f=fract(p); vec2 u=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),u.x),u.y); }
+float fbm(vec2 p){ float s=0.,a=.5; for(int i=0;i<4;i++){ s+=a*noise(p); p=mat2(1.6,1.2,-1.2,1.6)*p; a*=.5; } return s; }
+
+float S(vec2 uv){ return texture(uSim,uv).r; }
+/* 3x3 Sobel — 저해상도 시뮬레이션에서도 계단 없이 부드러운 기울기 */
+vec2 simGrad(vec2 uv,out float h,out float lap){
+  vec2 e=uST*1.25;
+  float tl=S(uv+vec2(-e.x,e.y)), tc=S(uv+vec2(0.,e.y)), tr=S(uv+e);
+  float ml=S(uv-vec2(e.x,0.)), c=S(uv), mr=S(uv+vec2(e.x,0.));
+  float bl=S(uv-e), bc=S(uv-vec2(0.,e.y)), br=S(uv+vec2(e.x,-e.y));
+  h=c; lap=(tl+tc+tr+ml+mr+bl+bc+br)*.125-c;
+  return vec2(((tr+2.*mr+br)-(tl+2.*ml+bl))/(8.*e.x*uAsp),((tl+2.*tc+tr)-(bl+2.*bc+br))/(8.*e.y));
+}
+float amb(vec2 p){ float t=uTime;
+  return .0019*sin(p.x*7.+p.y*2.+t*1.0)+.0016*sin(p.y*9.-p.x*3.-t*.8)
+       +.001*sin((p.x-p.y)*17.+t*1.7)+.0013*(noise(p*6.+vec2(t*.22,-t*.15))-.5); }
+float caus(vec2 p,float t){
+  vec2 q=p+vec2(noise(p*.8+t*.12),noise(p*.8-t*.11+7.3))*.6;
+  float a=noise(q*3.1+t*.09), b=noise(q*5.7-t*.12+3.1);
+  return pow(1.-abs(a*2.-1.),16.)*.5+pow(1.-abs(b*2.-1.),18.)*.4;
+}
+/* 해안선: 오른쪽 위 모래사장, 파도가 들어왔다 빠짐 */
+float shoreBase(vec2 p){ float x=p.x/max(uAsp,.6); return .99-.42*x+.03*sin(p.x*3.1+1.)+.012*sin(p.x*8.7-.5); }
+float swash(vec2 p,float t){ return .026*sin(t*.5)+.009*sin(t*1.17+p.x*2.)+.006*(noise(vec2(p.x*7.,t*.25))-.5)+.003*(noise(vec2(p.x*23.,t*.4))-.5); }
+/* 셀룰러 노이즈: 거품의 기포 그물 */
+vec2 worley(vec2 p,float t){ vec2 i=floor(p),f=fract(p); float d1=8.,d2=8.;
+  for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g=vec2(float(x),float(y)); vec2 o=vec2(hash(i+g),hash(i+g+19.7));
+    o=.5+.42*sin(t+6.2831*o); float d=length(g+o-f); if(d<d1){d2=d1;d1=d;} else if(d<d2) d2=d; }
+  return vec2(d1,d2); }
+float foamTex(vec2 p,float t){ vec2 w=worley(p*30.,t*.5); vec2 w2=worley(p*72.+7.,t*.8);
+  return clamp(smoothstep(.12,.42,w.x)*.65+smoothstep(.08,.32,w2.x)*.45,0.,1.); }
+float foamMix(float cov,float tex){ cov=clamp(cov,0.,1.); return cov*mix(tex,1.,cov*cov); }
+float depthAt(vec2 p,float s){
+  float d=.30+.55*smoothstep(.1,1.6,p.x)+.2*(fbm(p*1.4+3.)-.5)-.18*smoothstep(.2,1.,p.y);
+  return clamp(d,.1,1.05)*smoothstep(-.01,.25,s)+.06*smoothstep(0.,.03,s);
+}
+vec3 sandCol(vec2 p){
+  vec3 s=mix(vec3(.97,.92,.81),vec3(.91,.85,.73),fbm(p*5.));
+  s*=.955+.045*sin(p.x*48.+p.y*14.+fbm(p*3.)*9.);
+  s*=.965+.07*noise(p*110.);
+  return s;
+}
+vec4 code(vec2 p){ return texture(uText,vec2(p.x,-p.y)*uTxScale+vec2(.03,0.)); }  /* premultiplied */
+
+vec3 surface(vec2 uv,vec2 p,float t){
+  /* s: 기준 해안선으로부터의 거리 (양수 = 바다 쪽) */
+  float s=shoreBase(p)-p.y;
+  float sbx=(shoreBase(p+vec2(.01,0.))-shoreBase(p-vec2(.01,0.)))/.02;
+  vec2 sg=vec2(sbx,-1.);                       /* ds/dp */
+
+  /* ── 파도 주기: 접근 → 쇄파 → 밀려 올라감 → 쓸려 내려감 (두 파도가 엇갈려 반복) ── */
+  const float WT=8.;
+  float edge=0., ridgeH=0., ridgeD=0., cov=0., sheet=0., glow=0., front=0.;
+  for(int k=0;k<2;k++){
+    float fk=float(k);
+    float ph=fract(t/WT+fk*.5+.035*sin(p.x*1.6+fk*2.1)+.025*(noise(vec2(p.x*2.2,fk*7.))-.5));
+    if(ph<.6){
+      float a=ph/.6;
+      float nf=.62*pow(1.-a,1.15);
+      float x=s-nf;
+      float sh=1.-smoothstep(.0,.62,nf);
+      float wdt=x<0.?(.012+.02*(1.-sh)):(.035+.02*(1.-sh));
+      float amp=.004+.014*sh*sh;
+      float r=exp(-x*x/(wdt*wdt));
+      ridgeH+=amp*r; ridgeD+=amp*r*(-2.*x/(wdt*wdt));
+      glow+=r*sh;
+      front+=exp(-pow((x+.018)/.012,2.))*sh*(1.-smoothstep(.06,.12,-x));
+      float brk=smoothstep(.19,.08,nf);
+      float len=.015+.13*brk;
+      float lip=exp(-pow(x/.009,2.))*brk;
+      float bore=brk*smoothstep(-.006,.002,x)*pow(max(0.,1.-x/len),1.6);
+      float patchy=smoothstep(.2,.6,noise(vec2(p.x*9.+fk*5.,x*25.-t*.3)));
+      cov+=lip*1.4+bore*(1.+.5*patchy);
+      cov+=smoothstep(.27,.17,nf)*(1.-brk)*exp(-x*x/.00012)*smoothstep(.4,.75,noise(vec2(p.x*22.,t*1.5)))*.8;
+    } else {
+      float r=(ph-.6)/.4;
+      float ru=-.085*sin(pow(r,.62)*3.14159);
+      ru+=.008*(noise(vec2(p.x*8.,fk*3.+floor(t/WT)))-.5);
+      float up=1.-smoothstep(.25,.45,r);
+      edge=min(edge,ru);
+      float le=smoothstep(.0,.004,s-ru)*smoothstep(.012+.012*up,.0,s-ru);
+      cov+=le*(1.1-r*.5);
+      float inSheet=smoothstep(ru,ru+.004,s)*smoothstep(.05,0.,s);
+      sheet=max(sheet,inSheet);
+      cov+=inSheet*(1.-r)*(.35+.5*up)*smoothstep(.15,.6,noise(p*vec2(18.,40.)+fk*9.));
+      cov+=inSheet*smoothstep(.55,1.,r)*smoothstep(.6,.85,noise(vec2(p.x*55.,s*10.+t*.5)))*.3;
+    }
+  }
+  /* 쇄파대에 떠도는 잔거품 */
+  cov+=smoothstep(.2,.02,s)*step(0.,s)*smoothstep(.55,.85,noise(p*vec2(7.,14.)+vec2(t*.04,-t*.03)))*.45;
+  float ftx=foamTex(p,t);
+  float foam=foamMix(cov,ftx);
+
+
+  float wm=smoothstep(-.0015,.0015,s-edge);
+  float h=0.,lap=0.; vec2 g=vec2(0.);
+  if(uSimOn>.5) g=simGrad(uv,h,lap)*.5;
+  float a0=amb(p); vec2 ga=vec2(amb(p+vec2(.002,0.))-a0,amb(p+vec2(0.,.002))-a0)/.002;
+  g=(g+ga*smoothstep(0.,.08,s))*wm+sg*ridgeD*wm;
+  vec3 n=normalize(vec3(-g,1.));
+  float keep=1.-.9*mix(smoothstep(.36,.2,abs(uv.x-.5)),1.,step(uAsp,1.))*smoothstep(.3,.5,uv.y);
+
+  /* 모래: 마른 모래 → 젖은 모래(최대 처리오름까지) */
+  vec3 dry=sandCol(p);
+  vec4 cd=code(p); dry=dry*(1.-cd.a*keep*.22)+dry*.75*cd.a*keep*.22;
+  float wet=smoothstep(-.1,-.07,s);
+  float damp=smoothstep(-.09,.0,s);
+  vec3 beach=mix(dry,dry*vec3(.78,.74,.68),wet*(.6+.4*damp));
+  beach=mix(beach,vec3(.86,.93,.95),wet*damp*.14*(.6+.4*noise(p*30.)));
+
+  /* 물 */
+  float d=s>0.?depthAt(p,s):0.;
+  d=max(d,.006*sheet);
+  d+=ridgeH*2.;
+  vec2 bp=p-n.xy*(d+.01)*.05;
+  vec3 bed=sandCol(bp);
+  if(s<0.) bed*=vec3(.8,.76,.7);
+  vec4 tx=code(bp); float kk=keep*.82;
+  bed=bed*(1.-tx.a*kk)+tx.rgb*kk;
+  float c=caus(bp*10.,t);
+  bed*=clamp(.97+.5*c*(1.-.4*d)*smoothstep(0.,.05,s)-lap*14.,.6,1.6);
+  vec3 col=bed*exp(-d*vec3(1.7,.42,.36));
+  col=mix(col,vec3(.03,.52,.66),(1.-exp(-d*1.1))*.42);
+  col*=1.1;
+  col+=vec3(.06,.24,.2)*glow*smoothstep(.0,.06,s);       /* 빛이 비치는 파도 마루 */
+  col*=1.-.22*clamp(front,0.,1.)*smoothstep(.0,.04,s);   /* 마루 앞면의 그늘 */
+  vec3 r=reflect(vec3(0.,0.,-1.),n);
+  float F=.02+.98*pow(1.-n.z,5.);
+  col=mix(col,vec3(.9,.97,1.),clamp(F*6.,0.,.35));
+  vec3 L=normalize(vec3(-.35,.55,.76));
+  col+=vec3(1.,.98,.92)*pow(max(dot(r,L),0.),260.)*1.1;
+  col+=vec3(1.)*smoothstep(.015,.04,h)*.3;
+
+  col=mix(beach,col,wm);
+  /* 물이 닿은 경계의 얇은 그림자 */
+  col*=1.-.1*smoothstep(.006,.0,abs(s-edge-.004));
+  col*=1.-.18*smoothstep(.0,.5,cov)*(1.-foam)*wm;
+  col=mix(col,vec3(1.,1.,1.)*(.9+.1*ftx),foam);
+  return col;
+}
+
+/* ───────── 잠수: 물빛 · 빛내림 · 생물 · 탐조등 ───────── */
+vec3 pal(float v,float y){
+  vec3 t0=vec3(.80,.95,.95),b0=vec3(.62,.88,.90);
+  vec3 t1=vec3(.45,.80,.86),b1=vec3(.25,.62,.72);
+  vec3 t2=vec3(.10,.42,.55),b2=vec3(.05,.28,.40);
+  vec3 t3=vec3(.04,.20,.31),b3=vec3(.02,.11,.19);
+  vec3 t4=vec3(.015,.06,.10),b4=vec3(.004,.02,.04);
+  vec3 a,b; float k;
+  if(v<.33){ k=smoothstep(.1,.33,v); a=mix(t0,t1,k); b=mix(b0,b1,k); }
+  else if(v<.58){ k=smoothstep(.33,.55,v); a=mix(t1,t2,k); b=mix(b1,b2,k); }
+  else if(v<.77){ k=smoothstep(.58,.77,v); a=mix(t2,t3,k); b=mix(b2,b3,k); }
+  else { k=smoothstep(.77,.97,v); a=mix(t3,t4,k); b=mix(b3,b4,k); }
+  return mix(b,a,y);
+}
+float sdSeg(vec2 p,vec2 a,vec2 b){ vec2 pa=p-a,ba=b-a; float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.); return length(pa-ba*h); }
+mat2 rot(float a){ float c=cos(a),s=sin(a); return mat2(c,-s,s,c); }
+
+/* 물고기 한 마리 (머리 +x, 길이 ~1): 유선형 몸통 + 가는 꼬리자루 + 갈라진 꼬리 + 등지느러미 */
+float fishSDF(vec2 q,out float side){
+  float s=clamp(q.x+.5,0.,1.);
+  float hh=.165*pow(sin(s*3.14159),.75)*(.55+.45*s)+.018;
+  float body=(abs(q.y-.01*s)-hh)*.85;
+  body=max(body,max(q.x-.5,-q.x-.52));
+  vec2 tq=q-vec2(-.5,0.); float tx=-tq.x;
+  float tail=max(abs(tq.y)-tx*.95-.012,max(-tx,tx-.24));
+  float notch=(tx-.1)*.95-abs(tq.y);
+  tail=max(tail,-notch);
+  vec2 dq=q-vec2(.02,hh*.9);
+  float dors=max(max(-dq.y,dq.y-.09+abs(dq.x+.03)*.6),abs(dq.x)-.11);
+  side=q.y;
+  return min(min(body,tail*.8),dors*.8);
+}
+/* 물고기 떼: 섹션 사이 여백(y)에서만, 원근감 있게 */
+vec4 school(vec2 p,float t,float cy,float dir,float seed,float px,vec3 water){
+  float span=uAsp+1.2;
+  float cx=dir>0.?fract(t*.009+seed)*span-.6:uAsp+.6-fract(t*.009+seed)*span;
+  vec2 c=vec2(cx,cy+.03*sin(t*.25+seed*9.));
+  if(abs(p.x-c.x)>.52||abs(p.y-c.y)>.26) return vec4(0.);
+  vec4 res=vec4(0.);
+  for(int i=0;i<28;i++){
+    float fi=float(i)+seed*31.;
+    float z=hash(vec2(fi,4.4));
+    vec2 o=(vec2(hash(vec2(fi,1.3)),hash(vec2(fi,2.7)))-.5)*vec2(.62,.2);
+    o+=vec2(sin(t*.5+fi)*.014,sin(t*.8+fi*1.7)*.012);
+    vec2 dm=c+o-uMouse*vec2(uAsp,1.); float dmm=length(dm);
+    o+=dm/max(dmm,.001)*smoothstep(.24,.0,dmm)*.1;
+    float sc=(.030+.008*hash(vec2(fi,3.9)))*(1.-.5*z);
+    vec2 q=(p-c-o)/sc; q.x*=dir;
+    q=rot(.12*sin(t*.4+fi*.7))*q;
+    q.y+=sin(t*9.+fi*2.)*.07*smoothstep(.15,-.55,q.x);
+    float side; float d=fishSDF(q,side)*sc;
+    float aa=px*(1.+z*1.5);
+    float a=smoothstep(aa,-aa,d)*(1.-z*.45);
+    if(a>res.a){
+      vec3 back=vec3(.12,.24,.30), belly=vec3(.78,.86,.88);
+      vec3 fc=mix(belly,back,smoothstep(-.06,.08,side));
+      fc+=vec3(.9,.95,1.)*pow(max(0.,sin(t*1.1+fi*2.3)),10.)*smoothstep(.06,-.1,side)*.6;
+      fc=mix(fc,water,.25+z*.55);
+      res=vec4(fc,a);
+    }
+  }
+  return res;
+}
+/* 혹등고래 (옆모습, 머리 -x, 길이 ~2) */
+float sdTri2(vec2 p,vec2 p0,vec2 p1,vec2 p2){
+  vec2 e0=p1-p0,e1=p2-p1,e2=p0-p2; vec2 v0=p-p0,v1=p-p1,v2=p-p2;
+  vec2 q0=v0-e0*clamp(dot(v0,e0)/dot(e0,e0),0.,1.), q1=v1-e1*clamp(dot(v1,e1)/dot(e1,e1),0.,1.), q2=v2-e2*clamp(dot(v2,e2)/dot(e2,e2),0.,1.);
+  float s=sign(e0.x*e2.y-e0.y*e2.x);
+  vec2 d=min(min(vec2(dot(q0,q0),s*(v0.x*e0.y-v0.y*e0.x)),vec2(dot(q1,q1),s*(v1.x*e1.y-v1.y*e1.x))),vec2(dot(q2,q2),s*(v2.x*e2.y-v2.y*e2.x)));
+  return -sqrt(d.x)*sign(d.y); }
+float taperSeg(vec2 p,vec2 a,vec2 b,float ra,float rb){ vec2 pa=p-a,ba=b-a; float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.); return length(pa-ba*h)-mix(ra,rb,h); }
+float whaleSDF(vec2 q,float t,out float yc,out float s,out float fin){
+  float x=clamp(q.x,-1.,.8);
+  s=(x+1.)/1.8;
+  yc=.045*sin(s*2.7-t*.55)*s*s-.03*s*s;
+  float r=.022+.25*pow(smoothstep(0.,.3,s),.6)*(1.-.9*smoothstep(.32,1.,s));
+  float dy=q.y-yc;
+  float rr=dy>0.?r*(.86-.1*smoothstep(.0,.25,s)*(1.-s)):r*1.06;
+  float body=length(vec2(q.x-x,dy*(1.+.25*smoothstep(.0,.15,-dy)*(1.-s))))-rr;
+  /* 작은 등지느러미 */
+  float yd=.045*sin(.7*2.7-t*.55)*.49-.03*.49;
+  body=min(body,taperSeg(q,vec2(.22,yd+.085),vec2(.33,yd+.05),.022,.004));
+  /* 꼬리자루 + 꼬리 (옆에서 보면 수평 꼬리가 비스듬히 보임) */
+  float ye=.045*sin(2.7-t*.55)-.03;
+  float fa=.38*sin(t*.55-1.2);
+  vec2 fb=vec2(.8,ye);
+  vec2 tipU=fb+rot(fa)*vec2(.3,.1), tipL=fb+rot(fa)*vec2(.3,-.085), notch=fb+rot(fa)*vec2(.24,.0);
+  float fl=min(taperSeg(q,fb,tipU,.04,.008),taperSeg(q,fb,tipL,.04,.008));
+  fl=min(fl,max(sdTri2(q,fb,tipU,notch),sdTri2(q,fb,tipU,notch))-.004);
+  fl=min(fl,sdTri2(q,fb,notch,tipL)-.004);
+  fl=min(fl,taperSeg(q,fb-vec2(.06,0.),fb+rot(fa)*vec2(.06,0.),.045,.04));
+  /* 긴 가슴지느러미 (울퉁불퉁한 앞날) */
+  vec2 fs=vec2(-.5,yc-.12);
+  vec2 fe=fs+rot(-.22+.06*sin(t*.4))*vec2(.62,-.4);
+  vec2 pa=q-fs, ba=fe-fs; float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);
+  float pf=length(pa-ba*h)-mix(.05,.012,h)*(1.+.14*sin(h*34.));
+  fin=step(pf,min(body,fl));
+  return min(min(body,fl),pf);
+}
+/* 아귀: 멀리서 보이는 발광 미끼 */
+vec3 anglers(vec2 p,float t,float vis,vec3 c,out vec3 add){
+  add=vec3(0.);
+  for(int i=0;i<3;i++){
+    float fi=float(i);
+    float anchor=.9+fi*.035;
+    float sz=.55+.45*hash(vec2(fi,8.1));
+    vec2 L=vec2((.62+.15*fi+.05*sin(t*.05+fi))*uAsp,uCY.w+(fi-1.)*.16*(1.+.3*fi)+.02*sin(t*.6+fi*2.));
+    float on=.55+.45*smoothstep(-.2,.6,sin(t*.8+fi*2.3))*smoothstep(-.95,-.8,sin(t*.23+fi*4.));
+    float d=length(p-L);
+    vec2 bc=L+vec2(.05,-.065)*sz;
+    float bd=length((p-bc)/vec2(1.15,1.))-.07*sz;
+    float body=smoothstep(.003,-.003,bd);
+    float rim=exp(-d/(.05*sz))*body;
+    c=mix(c,c*.6,body*.35*vis);
+    add+=vec3(.25,.32,.28)*rim*on*vis;
+    float stalk=smoothstep(.0016,.0,sdSeg(p,bc+vec2(-.035,.055)*sz,L))*exp(-d/(.03*sz));
+    add+=vec3(.4,.5,.45)*stalk*on*vis*.6;
+    vec3 lc=mix(vec3(.6,1.,.9),vec3(1.,.9,.6),hash(vec2(fi,5.)));
+    add+=lc*(exp(-d*d/(.00005*sz))*2.4+exp(-d/(.03*sz))*.32)*on*vis;
+  }
+  return c;
+}
+
+vec2 coverUV(vec2 uv,float va){ float sa=uAsp; vec2 r=uv;
+  if(va>sa) r.x=.5+(uv.x-.5)*sa/va; else r.y=.5+(uv.y-.5)*va/sa;
+  return r; }
+vec3 deep(vec2 uv,vec2 p,float v,float t){
+  float px=1.6/uRes.y;
+  /* 마우스 물길: 시뮬레이션 기울기로 물속 전체가 굴절되듯 일렁임 */
+  float fh=0.,fl=0.; vec2 fg=uSimOn>.5?simGrad(uv,fh,fl):vec2(0.);
+  uv+=fg*.016; p=uv*vec2(uAsp,1.);
+  float flowLight=clamp(abs(fh)*90.,0.,1.)*.55+clamp(abs(fl)*400.,0.,1.)*.5+clamp(length(fg)*1.5,0.,1.)*.4;
+  vec3 c=pal(v,uv.y);
+  /* 얕은 곳: 머리 위 수면의 일렁이는 빛 */
+  float shallow=1.-smoothstep(.12,.45,v);
+  float shim=noise(vec2(p.x*7.+t*.4,t*.3))*noise(vec2(p.x*15.-t*.5,3.+t*.2));
+  c+=vec3(.85,1.,1.)*smoothstep(.72,1.,uv.y)*(.25+.9*shim)*shallow*.55;
+  /* 빛내림 */
+  float ang=uv.x*uAsp*.6+(1.-uv.y)*.32;
+  float ray=pow(noise(vec2(ang*6.,t*.07)),3.)*.9+pow(noise(vec2(ang*13.+5.,t*.1)),4.)*.6;
+  c+=vec3(.85,1.,1.)*ray*uv.y*uv.y*mix(.3,.0,smoothstep(.1,.8,v));
+
+  /* 탐조등 (깊은 곳) */
+  float sl=smoothstep(.45,.72,v);
+  vec2 m=uMouse*vec2(uAsp,1.);
+  float ld=length(p-m);
+  float light=exp(-ld*ld/.05)+.35*exp(-ld*ld/.4);
+  c*=1.-sl*.3*(1.-min(light,1.));
+
+  /* 실사 영상 합성: 깊이 구간별 영상을 화면에 맞춰(cover) 깔고 물빛으로 색보정 */
+  float w0=uVOn.x*smoothstep(.06,.14,v)*(1.-smoothstep(.36,.5,v));
+  float w1=uVOn.y*smoothstep(.38,.52,v)*(1.-smoothstep(.8,.9,v));
+  float w2=uVOn.z*smoothstep(.76,.9,v);
+  if(w0+w1+w2>0.){
+    vec3 vc=vec3(0.); float vw=0.;
+    if(w0>0.){ vc+=texture(uV0,coverUV(uv,uVAsp.x)).rgb*w0; vw+=w0; }
+    if(w1>0.){ vc+=texture(uV1,coverUV(uv,uVAsp.y)).rgb*w1; vw+=w1; }
+    if(w2>0.){ vc+=texture(uV2,coverUV(uv,uVAsp.z)).rgb*w2; vw+=w2; }
+    vc/=max(vw,1e-4);
+    vc=pow(vc,vec3(1.08));
+    float lum=dot(vc,vec3(.299,.587,.114));
+    vec3 tint=pal(v,.6);
+    vc=mix(vc,lum*tint/max(dot(tint,vec3(.299,.587,.114)),.05),.42);
+    vc*=mix(1.,.5,smoothstep(.55,1.,v));
+    c=mix(c,vc,clamp(vw,0.,1.));
+  }
+
+  /* 물고기 떼 */
+  vec4 f1=school(p,t,uCY.x,1.,.13,px,c); c=mix(c,f1.rgb,f1.a);
+  vec4 f2=school(p,t,uCY.y,-1.,.61,px,c); c=mix(c,f2.rgb*mix(1.,.55,smoothstep(.3,.6,v)),f2.a);
+
+  /* 고래 */
+  float wv=smoothstep(.45,.55,v)*(1.-smoothstep(.86,.95,v));
+  if(wv>0.){
+    float WS=.37;
+    vec2 wc=vec2(uAsp+1.2-fract(t*.0065+.35)*(uAsp+2.4),uCY.z);
+    vec2 q=(p-wc)/WS;
+    if(abs(q.x)<1.35&&abs(q.y)<.75){
+      float yc,ws,fin; float d=whaleSDF(q,t,yc,ws,fin)*WS;
+      float a=smoothstep(px*1.2,-px*1.2,d)*wv;
+      float dy=q.y-yc;
+      /* 어두운 몸, 위에서 오는 빛의 등 테두리, 밝은 배, 배의 주름, 머리 따개비 */
+      vec3 wcol=vec3(.008,.025,.038);
+      float rim=smoothstep(-.03,.0,d/WS)*step(0.,dy);
+      wcol+=vec3(.10,.22,.26)*rim*(.6+.4*noise(vec2(q.x*12.-t*.6,t*.3)));
+      float belly=smoothstep(.0,-.12,dy)*(1.-fin);
+      wcol+=vec3(.045,.08,.095)*belly;
+      wcol+=vec3(.03,.05,.06)*belly*smoothstep(.6,.95,abs(sin(dy*140.+noise(q*8.)*2.)))*smoothstep(.55,.15,ws);
+      wcol+=vec3(.15,.2,.2)*step(.86,noise(q*55.))*smoothstep(.25,.0,ws);
+      wcol=mix(wcol,vec3(.2,.28,.31)*(.7+.5*noise(q*30.)),fin*smoothstep(-.05,-.3,dy)*.6);
+      wcol+=vec3(.25,.42,.48)*light*sl*.5;
+      wcol=mix(wcol,c,.12);
+      /* 몸 주변 물빛이 살짝 어두워짐 (부피감) */
+      c*=1.-.18*wv*smoothstep(.08,0.,d)*(1.-a);
+      c=mix(c,wcol,a);
+    }
+  }
+
+  /* 부유물 (탐조등 안에서 더 밝게) */
+  for(int l=0;l<2;l++){
+    float sc=16.+float(l)*14.;
+    vec2 q=(p+fg*.02)*sc+vec2(t*.15,-t*(.25+float(l)*.2));
+    vec2 id=floor(q); vec2 f=fract(q)-.5; float hs=hash(id+float(l)*17.);
+    vec2 o=vec2(hash(id+3.1),hash(id+7.7))-.5;
+    float dd=length(f-o*.6);
+    c+=vec3(.9,1.,1.)*smoothstep(.035,.0,dd)*step(.88,hs)*(.08+.12*v+light*sl*.6)*(.5+.5*sin(t+hs*40.));
+  }
+  /* 심해 발광 플랑크톤 */
+  float bio=smoothstep(.78,.95,v);
+  if(bio>0.){ vec2 q=p*40.+vec2(0.,t*.4); vec2 id=floor(q); float hs=hash(id+9.);
+    float dd=length(fract(q)-.5-(vec2(hash(id+1.),hash(id+2.))-.5)*.6);
+    c+=vec3(.3,1.,.9)*smoothstep(.05,.0,dd)*step(.965,hs)*bio*(.5+.5*sin(t*2.+hs*60.))*.6; }
+
+  /* 탐조등 빛 */
+  c+=vec3(.08,.2,.24)*light*sl;
+  /* 물길을 따라 반짝이는 빛 */
+  c+=vec3(.55,.9,.9)*clamp(flowLight,0.,1.4)*mix(.16,.11,v)*(.55+.45*light);
+  /* 아귀 */
+  vec3 add; c=anglers(p,t,smoothstep(.8,.92,v),c,add); c+=add;
+  return c;
+}
+
+/* 옆에서 본 파도: Gerstner(트로코이드) 두 성분 — 마루는 뾰족, 골은 넓게, +x 방향으로 굴러감 */
+float waveY(float x,float t,out float phi,out float cid){
+  float k1=4.3, A1=.05, S1=.62, w1=1.05;
+  float x0=x, th=0.;
+  for(int i=0;i<5;i++){ th=k1*x0-w1*t; x0=x+(S1/k1)*sin(th); }
+  th=k1*x0-w1*t;
+  float y=A1*cos(th);
+  cid=floor(th/6.2831853+.5); phi=th-6.2831853*cid;
+  float k2=9.7, A2=.02, S2=.5, w2=1.6;
+  float x1=x, t2=0.;
+  for(int i=0;i<3;i++){ t2=k2*x1-w2*t+1.7; x1=x+(S2/k2)*sin(t2); }
+  y+=A2*cos(k2*x1-w2*t+1.7);
+  y+=.006*sin(23.*x-2.6*t+.4)+.007*(noise(vec2(x*8.,t*.6))-.5);
+  return y;
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/uRes;
+  vec2 p=uv*vec2(uAsp,1.);
+  float t=uTime;
+  float k=smoothstep(.0,.12,uDive);
+  vec3 col;
+  if(k<=0.) col=surface(uv,p,t);
+  else if(k>=1.) col=deep(uv,p,max(uDive,.1),t);
+  else{
+    /* 수면을 뚫고 들어가는 순간: 옆에서 본 진짜 파도(트로코이드)가 굴러오며 화면을 타고 올라감 */
+    float x=p.x, phi, cid;
+    float w=waveY(x,t,phi,cid);
+    float yl=-.12+k*1.3+w;
+    float dl=uv.y-yl;
+    float cn=exp(-phi*phi/.9);                                     /* 마루 근처 */
+    float brk=(.45+.55*hash(vec2(cid,3.)))*(.75+.25*sin(t*.4+cid*1.7));
+    if(dl>0.){
+      col=surface(uv,p,t);
+      col*=1.-.16*smoothstep(.08,0.,dl);
+      /* 부서지는 마루 위 물보라 */
+      float sp=brk*exp(-pow((phi-.3)/.55,2.))*smoothstep(.05,0.,dl);
+      vec2 dq=vec2(x*95.,(uv.y+t*.02)*95.); vec2 di=floor(dq);
+      float drop=step(.82,hash(di+cid))*smoothstep(.32,.12,length(fract(dq)-.5));
+      col=mix(col,vec3(1.),clamp(sp*(drop*.9+.3*noise(dq*.15+t)),0.,1.));
+    } else {
+      vec2 ruv=uv+vec2(.01*sin(uv.y*60.+t*2.)*smoothstep(-.12,0.,dl),0.);
+      col=deep(ruv,ruv*vec2(uAsp,1.),.12,t);
+      /* 마루 속을 통과하는 햇빛 (투명한 청록) */
+      /* 파도 몸통: 수면 가까이는 짙은 청록, 마루는 빛이 비쳐 밝은 에메랄드 */
+      float bodyK=exp(dl/.16);
+      vec3 bodyC=mix(vec3(.06,.46,.56),vec3(.28,.82,.78),cn*exp(dl/.05));
+      col=mix(col,bodyC,bodyK*.75);
+      col*=1.-.12*(1.-cn)*exp(dl/.03);
+      /* 수면 바로 아래 전반사 띠 */
+      float tir=smoothstep(-.035,0.,dl);
+      float rip=noise(vec2(x*26.+t*.7,dl*60.-t))*.6+noise(vec2(x*60.-t,dl*120.))*.4;
+      col=mix(col,vec3(.62,.92,.92)*(.85+.3*rip),tir*.4);
+      /* 부서지는 파도: 앞면으로 쏟아지는 흰 거품 + 아래로 퍼지는 기포 구름 */
+      float face=brk*smoothstep(-.35,.0,phi)*smoothstep(1.9,.7,phi);
+      float dep=.01+.05*smoothstep(0.,1.5,phi);
+      float fc=face*smoothstep(-dep,-.002,dl);
+      float ftx2=foamTex(vec2(x*1.1+t*.02,dl*1.4),t);
+      col=mix(col,vec3(1.),foamMix(fc*2.,ftx2));
+      float cloud=face*smoothstep(-dep-.12,-dep,dl)*(1.-smoothstep(-dep,0.,dl));
+      col=mix(col,vec3(.82,.97,.97),cloud*.6*smoothstep(.3,.75,noise(vec2(x*20.,dl*40.)+t*.3)));
+      /* 작은 기포 */
+      vec2 bq=vec2(x*70.,(uv.y-t*.05)*70.); vec2 bi=floor(bq); float bh=hash(bi+3.);
+      float bd=length(fract(bq)-.5-(vec2(hash(bi),hash(bi+1.))-.5)*.5);
+      col+=vec3(.9,1.,1.)*smoothstep(.12,.06,bd)*smoothstep(.04,.1,bd)*step(.92,bh)*smoothstep(-.25,-.02,dl)*.5;
+    }
+    /* 수면선: 마루에서 얇고 밝게, 골에서 두껍게 */
+    float th=.0025+.003*(1.-cn);
+    col=mix(col,vec3(.94,.99,1.),smoothstep(th,0.,abs(dl))*.95);
+    col=mix(col,vec3(1.),cn*(1.-brk)*smoothstep(.012,0.,abs(dl))*.5);
+  }
+  col*=.97+.03*smoothstep(1.4,.2,length(uv-.5));
+  col+=(hash(gl_FragCoord.xy+fract(t))-.5)/255.;
+  fragColor=vec4(mix(vec3(.53,.84,.84),col,uFade),1.);
+}`;
+
+const cv=$('sea'), hero=cv.parentElement;
+const gl=cv.getContext('webgl2',{antialias:false,alpha:false,depth:false,stencil:false,premultipliedAlpha:false,preserveDrawingBuffer:DEBUG});
+let ok=!!gl, P={}, U={}, simOn=false, sim=null, txTex=null;
+function prog(fs){ const mk=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;};
+  const p=gl.createProgram(); gl.attachShader(p,mk(gl.VERTEX_SHADER,VS)); gl.attachShader(p,mk(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; }
+try{
+  if(!ok) throw new Error('no webgl2');
+  P.draw=prog(FS); P.sim=prog(SIM);
+  for(const n of ['uSim','uText','uRes','uST','uTime','uAsp','uSimOn','uFade','uTxScale','uDive','uMouse','uCY','uV0','uV1','uV2','uVOn','uVAsp']) U[n]=gl.getUniformLocation(P.draw,n);
+  for(const n of ['uPrev','uTex','uDrop','uAsp']) U['s_'+n]=gl.getUniformLocation(P.sim,n);
+  gl.bindVertexArray(gl.createVertexArray());
+  simOn=!!gl.getExtension('EXT_color_buffer_float');
+}catch(e){ console.warn('[BADA]',e.message); ok=false; document.documentElement.classList.add('no-gl'); }
+
+/* 시뮬레이션 버퍼 (ping-pong, RGBA16F) */
+function makeSim(w,h){
+  const mk=()=>{ const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.HALF_FLOAT,null);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    const f=gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER,f); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); return {t,f}; };
+  const s={w,h,a:mk(),b:mk()};
+  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){ simOn=false; }
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null); return s;
+}
+function simPass(drop){
+  gl.useProgram(P.sim); gl.bindFramebuffer(gl.FRAMEBUFFER,sim.b.f); gl.viewport(0,0,sim.w,sim.h);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,sim.a.t);
+  gl.uniform1i(U.s_uPrev,0); gl.uniform2f(U.s_uTex,1/sim.w,1/sim.h); gl.uniform1f(U.s_uAsp,sim.w/sim.h);
+  gl.uniform4fv(U.s_uDrop,drop||[0,0,0,0]); gl.drawArrays(gl.TRIANGLES,0,3);
+  const tmp=sim.a; sim.a=sim.b; sim.b=tmp;
+}
+
+/* 바다 밑 코드 텍스처 (syntax highlight) */
+const TXS=1024;
+function drawCode(){
+  const c=document.createElement('canvas'); c.width=2048; c.height=1600; const x=c.getContext('2d');
+  x.clearRect(0,0,c.width,c.height);
+  const fs=30, lh=46; x.font=`500 ${fs}px "IBM Plex Mono", ui-monospace, Menlo, monospace`; x.textBaseline='top';
+  const KW=/^(import|from|const|let|new|async|await|return|while|export|default|function|for|of|if)$/;
+  const col={kw:'rgba(10,88,140,.95)',str:'rgba(214,96,58,.95)',com:'rgba(72,128,132,.75)',fn:'rgba(14,120,118,.95)',tx:'rgba(8,44,66,.85)',pun:'rgba(8,44,66,.6)'};
+  const lines=CONFIG.seabedCode; const blockH=lines.length*lh;
+  const pos=[[110,60],[1150,460],[150,860],[1110,1260]];
+  for(const [bxp,byp] of pos){
+    let y=byp;
+    lines.forEach((ln,li)=>{
+      let px=bxp;
+      x.fillStyle='rgba(8,44,66,.28)'; x.fillText(String(li+1).padStart(2,' '),px-70,y);
+      const toks=ln.match(/\/\/.*|"[^"]*"|[A-Za-z_]\w*|\s+|[^\sA-Za-z_]/g)||[];
+      toks.forEach((tk,i)=>{
+        let c2=col.tx;
+        if(tk.startsWith('//')) c2=col.com; else if(tk[0]==='"') c2=col.str; else if(KW.test(tk)) c2=col.kw;
+        else if(/^[A-Za-z_]/.test(tk)&&toks[i+1]==='(') c2=col.fn; else if(/^[^\w\s]/.test(tk)) c2=col.pun;
+        x.fillStyle=c2; x.fillText(tk,px,y); px+=x.measureText(tk).width;
+      });
+      y=(y+lh)%1600;
+    });
+  }
+  if(!txTex) txTex=gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D,txTex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+}
+
+let W=2,H=2,cw=1,ch=1,scale=1;
+function resize(){
+  cw=innerWidth; ch=innerHeight;
+  const d=Math.min(devicePixelRatio||1,2)*scale;
+  W=Math.max(2,Math.round(cw*d)); H=Math.max(2,Math.round(ch*d)); cv.width=W; cv.height=H;
+  if(ok&&simOn){ const sh=Math.round(Math.min(420,Math.max(220,ch/2))), sw=Math.round(sh*cw/ch); if(!sim||sim.w!==sw||sim.h!==sh) sim=makeSim(sw,sh); }
+}
+if(ok){ resize(); drawCode(); if(document.fonts) document.fonts.ready.then(drawCode); addEventListener('resize',resize); }
+
+/* 입력 → 물방울 */
+const drops=[]; let lastPt=null, touched=false;
+function addDrop(u,v,r,s){ drops.push([u,v,r,s]); }
+function ptr(e){ return [e.clientX/innerWidth,1-e.clientY/innerHeight]; }
+/* 마우스가 지나간 자리에 연속된 물길 (수면·물속 어디서나) */
+addEventListener('pointermove',e=>{
+  const p=ptr(e), now=performance.now();
+  if(!lastPt){ lastPt={x:p[0],y:p[1],t:now}; return; }
+  const dx=(p[0]-lastPt.x)*cw/ch, dy=p[1]-lastPt.y, d=Math.hypot(dx,dy);
+  if(d<.006) return;
+  const spd=Math.min(1,d/(Math.max(8,now-lastPt.t)/1000)/1.6);
+  const amt=dive>.1?1.1:1, n=Math.min(12,Math.ceil(d/.007));
+  for(let i=1;i<=n;i++){ const k=i/n; addDrop(lastPt.x+(p[0]-lastPt.x)*k,lastPt.y+(p[1]-lastPt.y)*k,.018+.016*spd,(.006+.01*spd)*amt); }
+  lastPt={x:p[0],y:p[1],t:now};
+  if(!touched){ touched=true; setTimeout(()=>$('hint').classList.add('gone'),2500); }
+},{passive:true});
+document.addEventListener('pointerleave',()=>{lastPt=null;});
+addEventListener('blur',()=>{lastPt=null;});
+addEventListener('pointerdown',e=>{ if(e.target.closest('a,button,input,summary,label')) return; const p=ptr(e); addDrop(p[0],p[1],.04,dive>.1?.03:.05); });
+
+/* ── 실사 영상 텍스처 ── */
+const MEDIA=[['shallow',.06,.5],['whale',.38,.9],['abyss',.76,1.01]].map(([k,a,b],i)=>({k,a,b,i,el:null,tex:null,ready:false,asp:16/9}));
+if(ok){ MEDIA.forEach(m=>{ const src=CONFIG.media&&CONFIG.media[m.k]; if(!src) return;
+  const v=document.createElement('video'); v.src=src; v.muted=true; v.loop=true; v.playsInline=true; v.preload='auto'; v.crossOrigin='anonymous';
+  v.setAttribute('playsinline',''); v.setAttribute('muted','');
+  v.addEventListener('loadeddata',()=>{ m.ready=true; m.asp=(v.videoWidth/v.videoHeight)||16/9; });
+  v.addEventListener('error',()=>{ m.ready=false; m.el=null; });
+  m.el=v; m.tex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,m.tex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([20,60,80,255]));
+  [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR));
+  [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE)); }); }
+const blank=ok?gl.createTexture():null;
+if(ok){ gl.bindTexture(gl.TEXTURE_2D,blank); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255])); }
+function bindMedia(){
+  const on=[0,0,0], asp=[1.78,1.78,1.78];
+  MEDIA.forEach(m=>{ const unit=2+m.i; gl.activeTexture(gl.TEXTURE0+unit);
+    const want=m.el&&dive>m.a-.04&&dive<m.b;
+    if(m.el){ if(want&&m.el.paused) m.el.play().catch(()=>{}); if(!want&&!m.el.paused) m.el.pause(); }
+    if(want&&m.ready&&m.el.readyState>=2){
+      gl.bindTexture(gl.TEXTURE_2D,m.tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+      try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,m.el); on[m.i]=1; asp[m.i]=m.asp; }catch(e){ m.ready=false; }
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+    } else gl.bindTexture(gl.TEXTURE_2D,m.tex||blank);
+    gl.uniform1i([U.uV0,U.uV1,U.uV2][m.i],unit); });
+  gl.uniform3fv(U.uVOn,on); gl.uniform3fv(U.uVAsp,asp);
+}
+
+/* 루프 */
+let dive=0, lx=.6, ly=.55, mx=-1, my=-1, mt=-1e9;
+addEventListener('pointermove',e=>{ if(e.pointerType==='touch') return; mx=e.clientX/innerWidth; my=1-e.clientY/innerHeight; mt=performance.now(); },{passive:true});
+/* 생물은 섹션 사이 여백에 붙어서 스크롤과 함께 움직임 (텍스트 위로 안 지나감) */
+let gapCache=null;
+function gapPages(){ const at=el=>el.getBoundingClientRect().top+scrollY;
+  const tr=$('tracks'), pr=$('projects'), ac=$('activities'), re=$('recruit');
+  return [at(tr), at(pr), at(ac), at(re)+re.offsetHeight*.55]; }
+addEventListener('resize',()=>{gapCache=null;}); addEventListener('load',()=>{gapCache=null;}); setInterval(()=>{gapCache=null;},1500);
+function gapY(){ if(!gapCache) gapCache=gapPages(); const vh=innerHeight;
+  return gapCache.map((py,i)=>{ const f=(py-scrollY)/vh; const par=i===2?.8:.9; return .5-(f-.5)*par; }); }
+function updLight(dt){ let tx,ty; if(performance.now()-mt<5000){ tx=mx; ty=my; } else { tx=.5+.32*Math.sin(T*.23); ty=.5+.22*Math.sin(T*.31+1.); }
+  const k=1-Math.exp(-dt*4); lx+=(tx-lx)*k; ly+=(ty-ly)*k; }
+ let t0=performance.now(), last=t0, T=0, visible=true, fade=0, nextRain=0, ftAvg=16;
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min((now-last)/1000,.05); last=now;
+  if(!visible||!ok) return;
+  T+=dt; fade=Math.min(1,fade+dt*.7);
+  if(simOn){
+    if(T>nextRain&&dive<.1){ addDrop(Math.random(),Math.random(),.012+Math.random()*.01,.012+Math.random()*.01); nextRain=T+.6+Math.random()*1.6; }
+    while(drops.length) simPass(drops.shift());
+    simPass(); simPass();
+  } else drops.length=0;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,W,H); gl.useProgram(P.draw);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,simOn?sim.a.t:null);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,txTex);
+  gl.uniform1i(U.uSim,0); gl.uniform1i(U.uText,1);
+  gl.uniform2f(U.uRes,W,H); gl.uniform2f(U.uST,simOn?1/sim.w:0,simOn?1/sim.h:0);
+  gl.uniform1f(U.uTime,T); gl.uniform1f(U.uDive,dive); updLight(dt); gl.uniform2f(U.uMouse,lx,ly); gl.uniform4fv(U.uCY,gapY()); bindMedia(); gl.uniform1f(U.uAsp,cw/ch); gl.uniform1f(U.uSimOn,simOn?1:0); gl.uniform1f(U.uFade,fade);
+  gl.uniform2f(U.uTxScale,.72,.72*2048/1600);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  ftAvg+=(now-(loop.p||now)-ftAvg)*.05; loop.p=now;
+  if(!DEBUG&&T>3&&ftAvg>24&&scale>.55){ scale*=.85; resize(); ftAvg=16; }
+}
+document.addEventListener('visibilitychange',()=>{ visible=!document.hidden; last=performance.now(); });
+requestAnimationFrame(loop);
+
+/* ══════════ INTRO ══════════ */
+const intro=$('intro'), vid=$('introVideo'); let introDone=false;
+function endIntro(){ if(introDone) return; introDone=true; intro.classList.add('gone'); try{vid.pause();}catch(e){}
+  document.body.classList.remove('locked'); try{sessionStorage.setItem('bada_intro','1');}catch(e){}
+  setTimeout(()=>intro.remove(),1200);
+  setTimeout(()=>{ const r=hero.getBoundingClientRect(); addDrop(.7,.55,.06,.06); },500); }
+(function(){
+  let seen=false; try{ seen=CONFIG.introOncePerSession&&sessionStorage.getItem('bada_intro')==='1'; }catch(e){}
+  if(!CONFIG.introVideo||seen||Q.has('nointro')||DEBUG){ intro.style.transition='none'; endIntro(); return; }
+  vid.src=CONFIG.introVideo;
+  vid.addEventListener('ended',endIntro); vid.addEventListener('error',endIntro);
+  vid.addEventListener('timeupdate',()=>{ if(vid.duration) $('introProg').style.width=(vid.currentTime/vid.duration*100)+'%'; });
+  const p=vid.play(); if(p&&p.catch) p.catch(()=>{});
+  setTimeout(()=>{ if(!introDone&&vid.readyState<2) endIntro(); },6000);
+  intro.addEventListener('click',endIntro);
+  addEventListener('keydown',e=>{ if(!introDone&&[' ','Enter','Escape'].includes(e.key)){ e.preventDefault(); endIntro(); } });
+  $('snd').addEventListener('click',e=>{ e.stopPropagation(); vid.muted=!vid.muted; e.currentTarget.textContent=vid.muted?'소리 켜기':'소리 끄기'; });
+})();
+
+/* ══════════ UI ══════════ */
+const ST={live:['운영 중','live'],build:['개발 중','build'],arch:['보관','arch']};
+$('plist').innerHTML=CONFIG.projects.map((p,i)=>`<article class="pj"><span class="n">${String(i+1).padStart(2,'0')}</span><h4>${p.name}</h4><p>${p.desc}</p><span class="stk">${p.stack}</span><span class="s ${ST[p.status][1]}">${ST[p.status][0]}</span></article>`).join('');
+/* 스크롤 → 잠수 깊이 (셰이더 uDive) */
+const DIVE=[['about',.12],['tracks',.33],['projects',.58],['activities',.77],['recruit',.95]];
+const absTop=el=>el.getBoundingClientRect().top+scrollY;
+function diveNow(){ const vh=innerHeight, y=scrollY+vh*.5, m=vh*.18; const pts=[[0,0],[absTop($('plunge'))-vh*.42,0],[absTop($('about'))+vh*.02,.12]];
+  DIVE.forEach(([id,v])=>{ const el=$(id), t=absTop(el), btm=t+el.offsetHeight; pts.push([t+m,v],[Math.max(t+m,btm-m),v]); });
+  pts.push([document.documentElement.scrollHeight,1]);
+  for(let i=1;i<pts.length;i++){ if(y<=pts[i][0]){ const span=pts[i][0]-pts[i-1][0]; const k=span>0?(y-pts[i-1][0])/span:1; return pts[i-1][1]+(pts[i][1]-pts[i-1][1])*Math.max(0,Math.min(1,k)); } }
+  return 1; }
+/* 수심계: 스크롤 위치를 수심으로 */
+const gauge=$('gauge'), gval=$('gval'), gneedle=$('gneedle');
+const secs=[...document.querySelectorAll('main section[data-depth]')];
+function depthNow(){ const y=scrollY+innerHeight*.45; let d=0;
+  for(let i=0;i<secs.length;i++){ const s=secs[i], top=absTop(s), nx=secs[i+1], d0=+s.dataset.depth;
+    if(y<top){ break; }
+    const d1=nx?(+nx.dataset.depth):d0; const end=nx?absTop(nx):top+s.offsetHeight;
+    d=d0+(d1-d0)*Math.min(1,(y-top)/(end-top)); }
+  return d; }
+function onScroll(){ nav.classList.toggle('solid',scrollY>innerHeight*.85); dive=diveNow();
+  const d=depthNow(); gauge.classList.toggle('top',scrollY<innerHeight*.6);
+  const deep=d>100; gauge.classList.toggle('dark',deep); gval.textContent=deep?'−∞':(d<.05?'0.0 m':'−'+d.toFixed(1)+' m');
+  gneedle.style.top=(Math.min(d,100)/100*100)+'%'; }
+$('applyBtn').href=CONFIG.applyUrl; document.querySelectorAll('[data-r]').forEach(el=>{ if(CONFIG.routes&&CONFIG.routes[el.dataset.r]) el.href=CONFIG.routes[el.dataset.r]; }); $('lGit').href=CONFIG.github; $('lInsta').href=CONFIG.instagram; $('lMail').href=CONFIG.email; $('yr').textContent=new Date().getFullYear();
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }),{threshold:.12});
+document.querySelectorAll('.rv').forEach((el,i)=>{ el.style.transitionDelay=((i%4)*.07)+'s'; io.observe(el); });
+const nav=$('nav'), navA=[...document.querySelectorAll('.links a')];
+addEventListener('scroll',onScroll,{passive:true}); addEventListener('resize',onScroll); onScroll();
+const so=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) navA.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)); }),{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('main section[id]').forEach(s=>so.observe(s));
+$('burger').onclick=()=>$('links').classList.toggle('open'); navA.forEach(a=>a.addEventListener('click',()=>$('links').classList.remove('open')));
+window.BADA={media:MEDIA,setT:v=>{T=v;},drop:addDrop,get dive(){return dive},diveNow:()=>diveNow()};
+</script>
+</body>
+</html>
 <%- include('partials/footer') %>
