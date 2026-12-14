@@ -80,7 +80,8 @@ async function memberStats() {
     );
     return rows.map(r => ({
         uid: r.uid, name: r.name, gen: r.gen || '', track: r.track || '',
-        role: r.position || (r.role === 'admin' ? '운영진' : '부원'),
+        role: r.position || (r.role === 'admin' ? '운영진' : '부원'),   // 화면 표시용
+        level: r.role, position: r.position || '',                     // 관리용: 'admin' | 'member', 직책
         att: meets ? Math.round(((Number(r.ok) + Number(r.late) * 0.5) / meets) * 100) : null,   // 모임이 없으면 null(-)
     }));
 }
@@ -139,7 +140,8 @@ async function insideData(user) {
     const pool = poolRows.filter(p => !inHackathon.has(p.name)).map(p => ({ ...p, gen: p.gen || '', track: p.track || '', note: p.note || '' }));
 
     const stats = await memberStats();
-    const members = stats.map(({ uid, ...m }) => (admin ? m : { ...m, att: null }));   // 출석률은 운영진만
+    // 학번(uid), 출석률, 권한은 운영진에게만
+    const members = stats.map(({ uid, level, position, ...m }) => (admin ? { uid, level, position, ...m } : { ...m, att: null }));
 
     const data = {
         notices, events, attendance, todayCheckin, assignments, teams, pool, members,
@@ -150,12 +152,17 @@ async function insideData(user) {
     };
 
     if (admin) {
-        const [apps] = await db.query('SELECT * FROM applications ORDER BY created_at DESC');
+        const [apps] = await db.query('SELECT a.*, u.role AS account_role FROM applications a LEFT JOIN users u ON u.uid = a.uid ORDER BY a.created_at DESC');
         data.applicants = apps.map(a => ({
             id: appCode(a), name: a.name, grade: sidToGrade(a.sid),
             track: asArr(a.tracks).map(t => TRACK_NAME[t] || t).join(', '),
             at: day(a.created_at), status: a.status, score: a.score, memo: a.memo || '',
             iv: dt(a.interview_at), ivReq: a.iv_request || null,
+            // 지원서 내용 (상세 보기)
+            sid: a.sid, phone: a.phone, email: a.email,
+            tracks: asArr(a.tracks).map(t => TRACK_NAME[t] || t), level: a.level || '', langs: asArr(a.langs),
+            motive: a.motive || '', build: a.build || '', link: a.link || '', slots: asArr(a.slots),
+            account: a.uid || null, accountRole: a.account_role || null,
         }));
 
         const [codes] = await db.query(
@@ -312,5 +319,5 @@ async function outsideData(user) {
 
 module.exports = {
     dt, day, hm, ms, todayKST, TRACK_NAME, appCode, appIdFromCode, sidToGrade,
-    json, getSetting, setSetting, normTeam, findApplication, insideData, outsideData,
+    json, getSetting, setSetting, normTeam, findApplication, insideData, outsideData, memberStats,
 };

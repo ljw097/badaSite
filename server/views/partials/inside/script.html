@@ -167,7 +167,7 @@ function drawApps(){ const f=qs('#appFilter .on').dataset.f; const l=apps.filter
     <td><span class="score">${[1,2,3,4,5].map(n=>`<button type="button" class="${a.score>=n?'on':''}" data-s="${n}" aria-label="${n}점">${n}</button>`).join('')}</span></td>
     <td><select class="in" data-st>${Object.entries(AS).map(([k,v])=>`<option value="${k}" ${a.status===k?'selected':''}>${v[0]}</option>`).join('')}</select></td>
     <td>${a.status==='interview'?`<input class="in ivin" type="datetime-local" data-iv value="${a.iv||''}" step="300">${a.ivReq?`<button class="btn xs ghost ivreq" data-ivreq title="${E(a.ivReq)}">조정 요청 <i class="ic i-dot"></i></button>`:''}`:a.iv&&['pass','fail'].includes(a.status)?`<span class="m" style="font-family:var(--mono);font-size:12px;color:var(--ink3)">${fmtDT(a.iv)}</span>`:'<span class="meta">미정</span>'}</td>
-    <td style="text-align:right"><button class="btn xs ghost" data-memo>${a.memo?'메모 <i class="ic i-edit"></i>':'메모'}</button></td></tr>`).join('')||`<tr><td class="empty" colspan="9">${apps.length?'해당하는 지원서가 없어요':'아직 들어온 지원서가 없어요'}</td></tr>`);
+    <td style="text-align:right;white-space:nowrap"><button class="btn xs line" data-view>지원서</button> <button class="btn xs ghost" data-memo>${a.memo?'메모 <i class="ic i-edit"></i>':'메모'}</button></td></tr>`).join('')||`<tr><td class="empty" colspan="9">${apps.length?'해당하는 지원서가 없어요':'아직 들어온 지원서가 없어요'}</td></tr>`);
   qsa('#appTable tr[data-id]').forEach(tr=>{ const a=apps.find(x=>x.id===tr.dataset.id);
     qsa('[data-s]',tr).forEach(b=>b.onclick=()=>{ a.score=+b.dataset.s; saveApps(a); drawApps(); });
     qs('[data-st]',tr).onchange=e=>{ a.status=e.target.value; saveApps(a); drawApps(); toast(`${a.name}: ${AS[a.status][0]}`); };
@@ -175,8 +175,20 @@ function drawApps(){ const f=qs('#appFilter .on').dataset.f; const l=apps.filter
       saveApps(a); if(dup) toast(`${dup.name}과 같은 시간이에요`); else toast(a.iv?`${a.name} 면접을 ${fmtDT(a.iv)}로 정했어요 (지원자 화면에 바로 보여요)`:'면접 시간을 비웠어요'); };
     const rq=qs('[data-ivreq]',tr); if(rq) rq.onclick=()=>openModal({title:`${a.name}: 시간 조정 요청`,meta:a.iv?`지금 시간 ${fmtDT(a.iv)}`:'아직 시간 미정',body:`<p>${E(a.ivReq)}</p>`,
       actions:[{label:'닫기',cls:'ghost'},{label:'확인 처리',cls:'solid',onClick:()=>{ a.ivReq=null; saveApps(a); drawApps(); toast('요청을 확인 처리했어요'); }}]});
+    qs('[data-view]',tr).onclick=()=>viewApp(a);
     qs('[data-memo]',tr).onclick=()=>openModal({title:`${a.name} (${a.id})`,meta:`${a.grade}, ${a.track}, ${fmtD(a.at)} 제출`,body:`<label class="f"><span>심사 메모 (운영진만 봐요)</span><textarea class="in" id="am" rows="4">${E(a.memo)}</textarea></label>`,
       actions:[{label:'취소',cls:'ghost'},{label:'저장',cls:'solid',onClick:b=>{ a.memo=qs('#am',b).value; saveApps(a); drawApps(); }}]}); }); }
+/* 지원서 전체 보기 (자기소개, 만든 것, 연락처) + 부원으로 등록 */
+const isMem=r=>r==='member'||r==='admin';
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+function viewApp(a){ const row=(k,v)=>v?`<div class="kv"><span>${k}</span><div>${v}</div></div>`:'';
+  const acc=a.account?(isMem(a.accountRole)?`<b>부원 계정</b> (${E(a.account)})`:`가입함 (${E(a.account)})`):'<span class="meta">아직 가입 안 함. 학번과 지원서 이메일로 가입하면 자동으로 연결돼요</span>';
+  const body=`<div class="kvs">${row('학번',E(a.sid))}${row('연락처',E(a.phone))}${row('이메일',E(a.email))}${row('계정',acc)}${row('트랙',E(a.tracks.join(', ')))}${row('수준',E(a.level))}${row('언어',E(a.langs.join(', ')))}${row('면접 가능',E(a.slots.join(', ')))}${row('링크',safeUrl(a.link)?`<a href="${E(a.link)}" target="_blank" rel="noopener noreferrer">${E(a.link)}</a>`:E(a.link))}</div>
+    <h4 class="apph">지원 동기</h4><p class="appt">${E(a.motive)||'<span class="meta">비어 있어요</span>'}</p>
+    <h4 class="apph">만들어 본 것</h4><p class="appt">${E(a.build)||'<span class="meta">비어 있어요</span>'}</p>`;
+  const acts=[{label:'닫기',cls:'ghost'}];
+  if(a.account&&!isMem(a.accountRole)) acts.push({label:'부원으로 등록',cls:'solid',onClick:()=>{ setTimeout(()=>addMember({uid:a.account,name:a.name,track:a.tracks[0]||'',appId:a.id}),250); }});
+  openModal({title:`${a.name} (${a.id})`,meta:`${a.grade}, ${fmtD(a.at)} 제출, ${AS[a.status][0]}`,body,actions:acts}); }
 function autoIv(){ const tg=apps.filter(a=>a.status==='interview'&&!a.iv);
   if(!tg.length){ toast('시간이 비어 있는 면접 대상자가 없어요'); return; }
   const d=new Date(); d.setDate(d.getDate()+3); const def=`${iso(d)}T16:40`;
@@ -186,8 +198,35 @@ function autoIv(){ const tg=apps.filter(a=>a.status==='interview'&&!a.iv);
       tg.sort((a,b)=>a.at.localeCompare(b.at)).forEach(a=>{ let k; do{ k=`${iso(t)}T${pad(t.getHours())}:${pad(t.getMinutes())}`; t=new Date(t.getTime()+g*60000); }while(taken.has(k)); a.iv=k; taken.add(k); saveApps(a); });
       DATA.interviewPlace=qs('#ivP',m).value; drawApps(); toast(`${tg.length}명 면접 시간을 배정했어요`); }}]}); }
 function drawMembers(){ const m=DATA.members, ma=m.filter(x=>x.att!=null); $$('memSum').textContent=`부원 ${m.length}명`+(ma.length?`, 평균 출석 ${Math.round(ma.reduce((s,x)=>s+x.att,0)/ma.length)}%`:', 출석 기록 없음');
-  $$('memTable').innerHTML=`<tr><th>이름</th><th>기수</th><th>트랙</th><th>역할</th><th style="width:34%">출석률</th></tr>`+(m.map(x=>`<tr><td>${E(x.name)}</td><td class="m">${x.gen}</td><td class="m">${x.track}</td><td class="m">${x.role}</td><td>${x.att==null?'<span class="meta">기록 없음</span>':`<div style="display:flex;gap:10px;align-items:center"><div class="bar" style="flex:1;--v:${x.att}%"><i ${x.att<75?'style="background:#c8553d"':''}></i></div><span class="m" style="font-family:var(--mono);font-size:12px">${x.att}%</span></div>`}</td></tr>`).join('')||'<tr><td class="empty" colspan="5">등록된 부원이 없어요</td></tr>'); }
-$$('memCsv').onclick=()=>{ const rows=[['이름','기수','트랙','역할','출석률'],...DATA.members.map(m=>[m.name,m.gen,m.track,m.role,m.att])];
+  $$('memTable').innerHTML=`<tr><th>이름</th><th>학번</th><th>기수</th><th>트랙</th><th>역할</th><th style="width:30%">출석률</th><th></th></tr>`+(m.map(x=>`<tr data-uid="${E(x.uid)}"><td>${E(x.name)}</td><td class="m">${E(x.uid)}</td><td class="m">${E(x.gen)}</td><td class="m">${E(x.track)}</td><td class="m">${E(x.role)}${x.level==='admin'&&x.position?' <span class="meta">(운영진)</span>':''}</td><td>${x.att==null?'<span class="meta">기록 없음</span>':`<div style="display:flex;gap:10px;align-items:center"><div class="bar" style="flex:1;--v:${x.att}%"><i ${x.att<75?'style="background:#c8553d"':''}></i></div><span class="m" style="font-family:var(--mono);font-size:12px">${x.att}%</span></div>`}</td><td style="text-align:right"><button class="btn xs ghost" data-edit>관리</button></td></tr>`).join('')||'<tr><td class="empty" colspan="7">등록된 부원이 없어요</td></tr>');
+  qsa('#memTable tr[data-uid]').forEach(tr=>{ const x=m.find(y=>y.uid===tr.dataset.uid); qs('[data-edit]',tr).onclick=()=>editMember(x); }); }
+/* 부원 추가, 수정, 내보내기 */
+const TRK=['Web','Algorithm','AI','Systems'];
+const trkSel=v=>`<select class="in" id="mT"><option value="">없음</option>${TRK.map(t=>`<option ${t===v?'selected':''}>${t}</option>`).join('')}</select>`;
+const curGen=()=>{ const g=DATA.members.map(x=>parseInt(x.gen)).filter(n=>n>0); return g.length?Math.max(...g)+'기':''; };
+function putMember(mem){ const i=DATA.members.findIndex(y=>y.uid===mem.uid); if(i<0) DATA.members.push(mem); else DATA.members[i]=mem; if(admT==='members') drawMembers(); }
+function addMember(pre){ pre=pre||{};
+  openModal({title:pre.name?`${pre.name} 부원 등록`:'부원 추가',meta:'이미 사이트에 가입한 계정(지원자, 학생)을 부원으로 올려요',
+    body:`<label class="f"><span>학번 (로그인 아이디)</span><input class="in" id="mU" value="${E(pre.uid||'')}" ${pre.uid?'readonly':''} inputmode="numeric"></label>
+      <label class="f"><span>기수</span><input class="in" id="mG" value="${E(pre.gen||curGen())}" placeholder="3기"></label><label class="f"><span>트랙</span>${trkSel(pre.track||'')}</label>`,
+    actions:[{label:'취소',cls:'ghost'},{label:'등록',cls:'solid',onClick:async b=>{ const uid=qs('#mU',b).value.trim(); if(!uid){ toast('학번을 적어 주세요'); return false; }
+      try{ const r=await api('/members',{uid,gen:qs('#mG',b).value.trim(),track:qs('#mT',b).value,appId:pre.appId}); putMember(r.member);
+        const a=pre.appId&&apps.find(x=>x.id===pre.appId); if(a){ a.status='pass'; a.accountRole='member'; drawApps(); }
+        toast(`${r.member.name}님을 부원으로 등록했어요`); }catch(e){ return false; } }}]}); }
+function editMember(x){ const me=x.uid===(window.BADA_USER||{}).id;
+  openModal({title:`${x.name} (${x.uid})`,meta:me?'내 계정이라 운영진 권한과 내보내기는 바꿀 수 없어요':'',
+    body:`<label class="f"><span>권한</span><select class="in" id="mR" ${me?'disabled':''}><option value="member" ${x.level==='member'?'selected':''}>부원</option><option value="admin" ${x.level==='admin'?'selected':''}>운영진 (관리 화면 사용)</option></select></label>
+      <label class="f"><span>직책 (비우면 권한 이름으로 보여요)</span><input class="in" id="mP" value="${E(x.position||'')}" maxlength="20" placeholder="예: 부장, 트랙장"></label>
+      <label class="f"><span>기수</span><input class="in" id="mG" value="${E(x.gen)}"></label><label class="f"><span>트랙</span>${trkSel(x.track)}</label>`,
+    actions:[...(me?[]:[{label:'동아리에서 내보내기',cls:'ghost',onClick:()=>{ setTimeout(()=>kickMember(x),250); }}]),{label:'취소',cls:'ghost'},
+      {label:'저장',cls:'solid',onClick:async b=>{ const body={position:qs('#mP',b).value,gen:qs('#mG',b).value.trim(),track:qs('#mT',b).value}; if(!me) body.role=qs('#mR',b).value;
+        try{ const r=await api('/members/'+encodeURIComponent(x.uid),body,'PATCH'); putMember(r.member); toast('저장했어요'); }catch(e){ return false; } }}]}); }
+function kickMember(x){ openModal({title:`${x.name}님을 내보낼까요?`,meta:'계정은 남고 학생 계정으로 바뀌어요. 출석, 과제 기록은 지워지지 않아요',
+  body:'<p>부원 화면에 더 이상 들어올 수 없게 돼요. 다시 부원으로 올리려면 부원 추가에서 학번을 넣으면 돼요.</p>',
+  actions:[{label:'취소',cls:'ghost'},{label:'내보내기',cls:'solid',onClick:async()=>{ try{ await api('/members/'+encodeURIComponent(x.uid),null,'DELETE'); DATA.members=DATA.members.filter(y=>y.uid!==x.uid); drawMembers(); toast(`${x.name}님을 내보냈어요`); }catch(e){ return false; } }}]}); }
+$$('memAdd').onclick=()=>addMember();
+$$('memCsv').onclick=()=>{ const q=v=>/[",\n]/.test(v=String(v??''))?'"'+v.replace(/"/g,'""')+'"':v;
+  const rows=[['이름','학번','기수','트랙','역할','출석률'],...DATA.members.map(m=>[m.name,m.uid,m.gen,m.track,m.role,m.att??''])].map(r=>r.map(q));
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'})); a.download='bada-members.csv'; a.click(); };
 let codeTimer=null;
 function drawCode(){ const g=store.get('code',null), live=g&&g.exp>Date.now(), el=$$('codeGen');

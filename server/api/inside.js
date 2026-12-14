@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const router = express.Router();
 const db = require('../tools/db');
 const { isMember } = require('../tools/auth');
-const { hm, ms, todayKST, appIdFromCode, normTeam, setSetting, json } = require('../tools/data');
+const { hm, ms, todayKST, appIdFromCode, normTeam, setSetting, json, memberStats } = require('../tools/data');
 
 const bad = (res, status, message) => res.status(status).json({ ok: false, message });
 const str = (v, max = 1000) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -253,6 +253,73 @@ router.patch('/applicants/:id', adminOnly, h(async (req, res) => {
 
     const [r] = await db.query(`UPDATE applications SET ${sets.join(', ')} WHERE id = ?`, [...vals, id]);
     if (!r.affectedRows) return bad(res, 404, '없는 지원서예요.');
+    res.json({ ok: true });
+}));
+
+/* 운영진: 부원 관리
+   부원 = users.role 이 member 또는 admin. 추가는 이미 가입한 계정(지원자, 학생)을 부원으로 올리는 방식,
+   내보내기는 계정을 지우지 않고 학생으로 내림 (출석, 과제 기록은 남음) */
+
+const TRACKS = ['Web', 'Algorithm', 'AI', 'Systems'];
+const memberOut = async uid => (await memberStats()).find(m => m.uid === uid) || null;
+const sameNameMember = async (name, uid) =>
+    (await db.query("SELECT 1 FROM users WHERE name = ? AND uid <> ? AND role IN ('member','admin') LIMIT 1", [name, uid]))[0].length > 0;
+
+// 공통 입력 검사: 기수, 트랙, 직책, 권한
+function memberFields(b, sets, vals) {
+    if (b.gen !== undefined) {
+        const g = str(b.gen, 10);
+        if (g && !/^\d{1,2}기$/.test(g)) return '기수는 "3기" 처럼 적어 주세요.';
+        sets.push('gen = ?'); vals.push(g || null);
+    }
+    if (b.track !== undefined) {
+        if (b.track && !TRACKS.includes(b.track)) return '트랙 값이 올바르지 않아요.';
+        sets.push('track = ?'); vals.push(b.track || null);
+    }
+    if (b.position !== undefined) { sets.push('position = ?'); vals.push(str(b.position, 20) || null); }
+    if (b.role !== undefined) {
+        if (!['member', 'admin'].includes(b.role)) return '권한 값이 올바르지 않아요.';
+        sets.push('role = ?'); vals.push(b.role);
+    }
+    return null;
+}
+
+router.post('/members', adminOnly, h(async (req, res) => {
+    const b = req.body || {};
+    const uid = str(b.uid, 32);
+    const [[u]] = await db.query('SELECT uid, name, role FROM users WHERE uid = ?', [uid]);
+    if (!u) return bad(res, 404, '그 학번으로 가입한 계정이 없어요. 먼저 사이트에서 가입하게 해 주세요.');
+    if (['member', 'admin'].includes(u.role)) return bad(res, 409, '이미 부원이에요.');
+    if (u.role === 'teacher') return bad(res, 400, '선생님 계정은 부원으로 올릴 수 없어요.');
+    if (await sameNameMember(u.name, uid)) return bad(res, 409, `같은 이름의 부원(${u.name})이 이미 있어요. 팀 화면이 이름으로 구분해서, 이름을 바꿔야 해요.`);
+    const sets = [], vals = [];
+    const err = memberFields({ role: 'member', ...b }, sets, vals);
+    if (err) return bad(res, 400, err);
+    await db.query(`UPDATE users SET ${sets.join(', ')} WHERE uid = ?`, [...vals, uid]);
+    // 지원서에서 올린 경우 합격 처리
+    if (b.appId) { const id = appIdFromCode(b.appId); if (id) await db.query("UPDATE applications SET status = 'pass' WHERE id = ? AND uid = ?", [id, uid]); }
+    res.json({ ok: true, member: await memberOut(uid) });
+}));
+
+router.patch('/members/:uid', adminOnly, h(async (req, res) => {
+    const uid = req.params.uid, b = req.body || {};
+    const [[u]] = await db.query("SELECT uid, role FROM users WHERE uid = ? AND role IN ('member','admin')", [uid]);
+    if (!u) return bad(res, 404, '없는 부원이에요.');
+    if (uid === req.user.id && b.role && b.role !== 'admin') return bad(res, 400, '자기 자신의 운영진 권한은 뺄 수 없어요.');
+    const sets = [], vals = [];
+    const err = memberFields(b, sets, vals);
+    if (err) return bad(res, 400, err);
+    if (sets.length) await db.query(`UPDATE users SET ${sets.join(', ')} WHERE uid = ?`, [...vals, uid]);
+    res.json({ ok: true, member: await memberOut(uid) });
+}));
+
+router.delete('/members/:uid', adminOnly, h(async (req, res) => {
+    const uid = req.params.uid;
+    if (uid === req.user.id) return bad(res, 400, '자기 자신은 내보낼 수 없어요.');
+    const [r] = await db.query(
+        "UPDATE users SET role = 'student', position = NULL WHERE uid = ? AND role IN ('member','admin')", [uid]);
+    if (!r.affectedRows) return bad(res, 404, '없는 부원이에요.');
+    await db.query('DELETE FROM team_pool WHERE uid = ?', [uid]);
     res.json({ ok: true });
 }));
 
