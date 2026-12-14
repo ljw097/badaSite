@@ -1,0 +1,37 @@
+<script>
+/* 로고 */
+if(CONFIG.logo&&$('logoImg')){ const im=$('logoImg'); im.onload=()=>{ im.hidden=false; const ph=$('logoPh'); if(ph) ph.hidden=true; }; im.src=CONFIG.logo; }
+/* 인트로 */
+const intro=$('intro'), vid=$('introVideo');
+function endIntro(){ if(introDone) return; introDone=true; document.body.classList.remove('locked'); if(!intro) return; intro.classList.add('gone'); try{vid.pause();}catch(e){}
+  try{sessionStorage.setItem('bada_intro','1');}catch(e){} setTimeout(()=>intro.remove(),1100);
+  setTimeout(()=>{ layoutTitle(); buildTrail(); },60); }
+(function(){ let seen=false; try{ seen=CONFIG.introOncePerSession&&sessionStorage.getItem('bada_intro')==='1'; }catch(e){}
+  if(!intro){ endIntro(); return; }   /* 인트로는 첫 화면(/)에만 */
+  if(!CONFIG.introVideo||seen||Q.has('nointro')||DEBUG){ intro.style.transition='none'; endIntro(); return; }
+  vid.src=CONFIG.introVideo; vid.addEventListener('ended',endIntro); vid.addEventListener('error',endIntro);
+  vid.addEventListener('timeupdate',()=>{ if(vid.duration) $('introProg').style.width=(vid.currentTime/vid.duration*100)+'%'; });
+  const p=vid.play(); if(p&&p.catch) p.catch(()=>{}); setTimeout(()=>{ if(!introDone&&vid.readyState<2) endIntro(); },10000);   /* 10초 안에 못 불러오면 건너뜀 */
+  intro.addEventListener('click',endIntro);
+  addEventListener('keydown',e=>{ if(!introDone&&[' ','Enter','Escape'].includes(e.key)){ e.preventDefault(); endIntro(); } });
+  $('snd').addEventListener('click',e=>{ e.stopPropagation(); vid.muted=!vid.muted; e.currentTarget.textContent=vid.muted?'SOUND OFF':'SOUND ON'; }); })();
+
+/* 내용 */
+const ST={live:['운영 중','live'],build:['개발 중',''],arch:['보관','']};
+if($('plist')){ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const PJ=(window.BADA_DATA&&window.BADA_DATA.projects)||[];   /* 서버(DB projects 테이블)에서 */
+  $('plist').innerHTML=PJ.map(p=>`<div class="pj"><h4>${esc(p.name)}</h4><span class="st ${(ST[p.status]||ST.build)[1]}">${(ST[p.status]||ST.build)[0]}</span><p>${esc(p.desc)}</p><small>${esc(p.stack)}</small></div>`).join('')||'<p class="pj-empty">아직 소개할 프로젝트가 없어요.</p>'; }
+if($('lGit')){ $('lGit').href=CONFIG.github; $('lInsta').href=CONFIG.instagram; $('lMail').href=CONFIG.email; $('yr').textContent=new Date().getFullYear(); }
+document.querySelectorAll('[data-r]').forEach(a=>{ if(CONFIG.routes[a.dataset.r]) a.href=CONFIG.routes[a.dataset.r]; });
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+/* 메뉴: 메뉴마다 페이지(/about 등)가 따로 있음. 섹션이 모두 들어 있는 한 장짜리 페이지면 #id 로 스크롤 */
+const links=[...document.querySelectorAll('.menu a')], NAVP=CONFIG.paths||{}, viewOf=h=>{ const e=Object.entries(NAVP).find(([,p])=>p===h); return e?e[0]:null; };
+const many=document.querySelectorAll('main section.sec[id]').length>1;
+links.forEach(a=>{ const v=viewOf(a.getAttribute('href')); if(many&&v&&$(v)) a.setAttribute('href','#'+v); else a.classList.toggle('on',a.getAttribute('href')===location.pathname); });
+if(many){ const so=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)); }),{rootMargin:'-45% 0px -50% 0px'});
+  document.querySelectorAll('main section[id]').forEach(x=>so.observe(x)); }
+$('burger').onclick=()=>$('menu').classList.toggle('open'); links.forEach(a=>a.addEventListener('click',()=>$('menu').classList.remove('open')));
+addEventListener('load',()=>{ if(ok){ layoutTitle(); buildTrail(); calcCalm(); turtlesLayout(); } });
+window.BADA={setT:v=>{T=v;}};
+</script>

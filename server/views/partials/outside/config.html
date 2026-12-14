@@ -1,0 +1,14 @@
+<script>
+/* CONFIG: 로그인한 외부 사용자 화면 (outside)지원자, 교내 학생, 선생님/외부 협력자가 함께 씁니다. USER.type 으로 보이는 메뉴가 달라져요.
+   서버(EJS)가 window.BADA_USER, window.BADA_DATA 를 넣어 줍니다. 데이터가 없으면 '비어 있어요' 문구가 보여요. */
+const CONFIG={
+  api:"/api/outside",
+  routes:{home:"/",logout:"/logout",apply:"/apply",inside:"/inside"},
+  /* 화면별 주소: 서버 라우트와 맞추세요. apply(내 지원)는 지원서(/apply)와 겹치지 않게 /application */
+  paths:{home:"/", apply:"/application", events:"/events", projects:"/projects", qna:"/qna", report:"/report"}
+};
+const USER=window.BADA_USER||{id:"",name:"",type:"student",grade:""};  // type: "applicant" | "student" | "teacher"
+const DATA=Object.assign({application:null,events:[],projects:[],qna:[],myq:[],report:null},window.BADA_DATA||{});
+
+const PAGE="outside";
+</script>

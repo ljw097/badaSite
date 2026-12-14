@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <%# GET /calendar (로그인 전): 모집, 행사 일정 %>
+  <%- include('partials/common/head.html') %>
+  <%- include('partials/calendar/head.html') %>
+  <%- include('partials/common/style.html') %>
+  <%- include('partials/common/app-style.html') %>
+</head>
+<body>
+  <%- include('partials/common/sea.html') %>
+  <%- include('partials/common/nav-guest.html') %>
+  <%- include('partials/calendar/body.html') %>
+  <%# 공개 일정: res.render('calendar', { data: { calendar: [...] } }). 비어 있으면 '일정이 없어요' %>
+  <script>window.BADA_DATA = <%- JSON.stringify(locals.data || { calendar: [] }).replace(/</g, '\\u003c') %>;</script>
+  <%- include('partials/calendar/config.html') %>
+  <%- include('partials/common/sea-script.html') %>
+  <%- include('partials/common/app-core.html') %>
+  <%- include('partials/calendar/script.html') %>
+</body>
+</html>

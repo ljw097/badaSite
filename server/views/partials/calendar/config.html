@@ -1,0 +1,13 @@
+<script>
+/* CONFIG: 모집, 행사 일정 (로그인 전)서버(EJS)가 window.BADA_DATA = { calendar:[...] } 로 공개 일정을 넣어 줍니다.
+   type: info(설명회) | due(마감) | interview(면접) | result(발표) | event(행사) */
+const CONFIG={
+  api:"",
+  routes:{home:"/",apply:"/apply",login:"/login",calendar:"/calendar"},
+  paths:{home:"/", about:"/about", tracks:"/tracks", projects:"/projects", year:"/year", join:"/join"}
+};
+const rel=n=>{ const d=new Date(); d.setDate(d.getDate()+n); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const CAL=(window.BADA_DATA&&window.BADA_DATA.calendar)||[];
+
+const PAGE="calendar";
+</script>

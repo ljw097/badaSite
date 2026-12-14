@@ -1,0 +1,7 @@
+<!-- 인트로 영상 (첫 화면 / 에만) -->
+<script>document.body.classList.add('locked')</script>
+<div id="intro" role="button" aria-label="인트로 영상, 클릭하면 건너뜁니다">
+  <video id="introVideo" muted playsinline autoplay preload="auto"></video>
+  <div class="intro-ui"><span hidden="true">BADA</span><span style="display:flex;gap:12px;align-items:center"><button type="button" id="snd" hidden="true">SOUND OFF</button><span hidden="true">CLICK TO SKIP</span></span></div>
+  <div class="intro-prog" id="introProg" hidden="true"></div>
+</div>

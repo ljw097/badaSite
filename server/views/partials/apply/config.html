@@ -1,0 +1,27 @@
+<script>
+/* CONFIG: 지원서 (로그인 전에도 열림) */
+const CONFIG={
+  api:"", routes:{home:"/",login:"/login",calendar:"/calendar",apply:"/apply",outside:"/outside"},
+  apply:{
+    endpoint:"/apply",          // POST (JSON). 응답 {ok:true, id:"BADA-2026-0123"} 또는 {ok:false, message:"..."}
+    deadline:null,              // 예: "2026-12-20T23:59:00+09:00"  (null 이면 상시 모집)
+    resultDate:"면접 후 일주일 안에",
+    slots:[{day:["3/27", "3/28", "3/29"], times:["16:00", "17:00"]}],                 // 예: [{day:"12/22 (월)", times:["16:40","17:00"]}, ...], day를 배열로 쓰면 그 날짜들에 같은 시간, 비우면(null) 면접 시간은 따로 안내
+    maxTracks:2
+  },
+  tracks:[
+    {id:"web",sym:"</>",name:"Web & App",desc:"서비스를 만들고 배포까지"},
+    {id:"algo",sym:"O(n)",name:"Algorithm",desc:"자료구조, 알고리즘, 대회"},
+    {id:"ai",sym:"∇f",name:"AI & Data",desc:"데이터 분석과 모델 학습"},
+    {id:"sys",sym:"$_",name:"Systems",desc:"리눅스, 네트워크, 보안"}],
+  levels:[
+    {id:"0",lv:"Lv.0",name:"처음이에요 (발만 담가 봤어요)",desc:""},
+    {id:"1",lv:"Lv.1",name:"기초 문법은 알아요",desc:""},
+    {id:"2",lv:"Lv.2",name:"작은 걸 만들어 봤어요",desc:""},
+    {id:"3",lv:"Lv.3",name:"대회나 배포 경험",desc:""}],
+  langs:["Python","C","C++","Java","JavaScript","TypeScript","HTML/CSS","Kotlin","Swift","Git","Linux","Scratch"],
+  terms:"수집 항목: 이름, 학번, 연락처, 이메일, 지원서 내용\n이용 목적: BADA 신입 부원 선발 및 결과 안내\n보유 기간: 선발 종료 후 3개월 (이후 즉시 파기)\n동의를 거부할 수 있으나, 거부 시 지원이 제한됩니다."
+};
+
+const PAGE="apply";
+</script>

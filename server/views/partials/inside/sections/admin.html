@@ -1,0 +1,7 @@
+  <section class="view" data-view="admin">
+    <div class="vh"><div><h2>운영진 관리</h2></div><div class="seg" id="admTab"><button class="on" data-t="apps">지원서 심사</button><button data-t="members">부원</button><button data-t="code">출석 코드</button></div></div>
+    <div class="adm" data-t="apps"><div class="grid"><div class="panel c12"><div class="ph"><span id="appSum"></span><div class="seg" id="appFilter"><button class="on" data-f="all">전체</button><button data-f="new">새 지원</button><button data-f="review">검토 중</button><button data-f="interview">면접</button><button data-f="done">완료</button></div></div><div class="scroll-x"><table class="t" id="appTable"></table></div></div></div></div>
+    <div class="adm" data-t="members" hidden><div class="panel"><div class="ph"><span id="memSum"></span><button type="button" id="memCsv">CSV 내보내기</button></div><div class="scroll-x"><table class="t" id="memTable"></table></div></div></div>
+    <div class="adm" data-t="code" hidden><div class="grid"><div class="panel dark c6" id="codeGen"></div><div class="panel c6"><div class="ph"><span>TODAY</span><span id="codeCount"></span></div><div class="rows" id="codeLog"></div></div></div></div>
+  </section>
+

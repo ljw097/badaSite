@@ -1,0 +1,64 @@
+<!-- 패널형 화면 공통: 토스트, 모달, 화면 라우터, 저장소. sea-script 뒤에 둘 것 -->
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box"></div></div>
+<script>
+/* APP 공통 */
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qs=(s,r=document)=>r.querySelector(s), qsa=(s,r=document)=>[...r.querySelectorAll(s)];
+/* 페이지마다 화면 조각이 달라서, 없는 요소를 찾으면 null 대신 빈 요소를 돌려줌 (오류로 멈추지 않게) */
+const $$=id=>document.getElementById(id)||document.createElement('textarea');
+const DAY=['일','월','화','수','목','금','토'];
+const pad=n=>String(n).padStart(2,'0');
+const D=s=>s instanceof Date?s:new Date(String(s).length<=10?s+'T00:00:00':s);
+const fmtD=s=>{ const d=D(s); return `${d.getMonth()+1}.${pad(d.getDate())} (${DAY[d.getDay()]})`; };
+const fmtDT=s=>{ const d=D(s); return `${fmtD(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const today=()=>{ const d=new Date(); d.setHours(0,0,0,0); return d; };
+const dday=s=>{ const n=Math.round((D(String(s).slice(0,10))-today())/864e5); return n===0?'D-DAY':n>0?'D-'+n:'D+'+(-n); };
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+function toast(m){ const t=$$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),2600); }
+/* 모달: openModal({title, meta, body(html), actions:[{label, cls, onClick(box) -> false면 안 닫힘}]}) */
+function openModal(o){ const m=$$('modal'), b=qs('.box',m);
+  b.innerHTML=`<h3>${E(o.title)}</h3>${o.meta?`<span class="meta">${E(o.meta)}</span>`:''}<div class="body">${o.body||''}</div><div class="foot2"></div>`;
+  const f=qs('.foot2',b); (o.actions||[{label:'닫기',cls:'line'}]).forEach(a=>{ const x=document.createElement('button'); x.type='button'; x.className='btn sm '+(a.cls||'line'); x.textContent=a.label;
+    x.onclick=async()=>{ if(a.onClick&&(await a.onClick(b))===false) return; if((a.cls||'').includes('solid')&&a.label!=='닫기') FX.celebrate(x,.6); closeModal(); }; f.appendChild(x); });
+  clearTimeout(closeModal.t); requestAnimationFrame(()=>m.classList.add('on')); setTimeout(()=>{ const i=qs('input,textarea,select',b); if(i) i.focus(); },120); }
+function closeModal(){ $$('modal').classList.remove('on'); }
+$$('modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal(); });
+addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+/* 저장소: 이 브라우저(localStorage)에는 화면 상태(읽음, 선택한 탭 등)만. 서버 데이터 항목은 저장값을 무시 */
+const LIVE=true, SERVER_KEYS=['notices','asg','teams2','apps','pool','joined','myq','myreq','ivreq','codelog'];
+const store={ k:'bada_'+PAGE+'_', get(n,d){ if(LIVE&&SERVER_KEYS.includes(n)) return d; try{ const v=localStorage.getItem(this.k+n); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  set(n,v){ try{ localStorage.setItem(this.k+n,JSON.stringify(v)); }catch(e){} } };
+async function api(path,body,method){
+  try{ const r=await fetch(CONFIG.api+path,{method:method||(body?'POST':'GET'),headers:{'Content-Type':'application/json'},credentials:'same-origin',body:body?JSON.stringify(body):undefined});
+    if(!r.ok){ const j=await r.json().catch(()=>({})); throw Object.assign(new Error(j.message||r.status),{srv:!!j.message}); } return await r.json().catch(()=>({})); }
+  catch(e){ toast(e.srv?e.message:'서버와 통신하지 못했어요 ('+e.message+')'); throw e; } }
+/* 화면 라우터
+   서버가 화면마다 다른 페이지(/notice, /calendar 등)를 렌더하면 페이지에 section.view 가 하나만 있고, 그 화면을 보여 줌.
+   한 페이지에 여러 화면이 다 들어 있으면 예전처럼 #해시로 전환. 주소는 CONFIG.paths 에서 바꿈 */
+let VIEWS=[], CUR=null;
+const PATHS=CONFIG.paths||{}, SINGLE=qsa('.view').length===1;
+const viewNow=()=>CUR;
+const viewOfHref=h=>{ if(!h) return null; if(h[0]==='#') return h.slice(1); const e=Object.entries(PATHS).find(([,p])=>p===h); return e?e[0]:null; };
+function route(){ let v;
+  if(SINGLE){ v=qs('.view').dataset.view; if(!VIEWS.includes(v)){ location.replace(PATHS[VIEWS[0]]||'/'); return; } }
+  else { const want=location.hash.slice(1)||VIEWS[0]; v=VIEWS.includes(want)?want:VIEWS[0]; }
+  CUR=v; qsa('.view').forEach(s=>s.classList.toggle('on',s.dataset.view===v));
+  qsa('.menu a').forEach(a=>a.classList.toggle('on',viewOfHref(a.getAttribute('href'))===v));
+  $$('menu').classList.remove('open'); if(RENDER[v]) RENDER[v]();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(typeof relayout==='function') relayout(); })); }
+function initRouter(views){ VIEWS=views;
+  qsa('.menu a').forEach(a=>{ const v=viewOfHref(a.getAttribute('href')); a.hidden=!views.includes(v); if(!SINGLE&&v) a.setAttribute('href','#'+v); });
+  if(!SINGLE) addEventListener('hashchange',()=>{ route(); scrollTo({top:0}); }); route(); }
+/* 본문의 #notice 같은 링크: 그 화면이 이 페이지에 없으면 해당 주소로 이동 */
+document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[href^="#"]'); if(!a||!SINGLE) return;
+  const v=a.getAttribute('href').slice(1); if(PATHS[v]&&v!==CUR){ e.preventDefault(); location.href=PATHS[v]; } });
+$$('burger').onclick=()=>$$('menu').classList.toggle('open');
+document.querySelectorAll('[data-r]').forEach(a=>{ if(CONFIG.routes[a.dataset.r]) a.href=CONFIG.routes[a.dataset.r]; });
+const _now=new Date(); $$('hdate').textContent=`${_now.getFullYear()}.${pad(_now.getMonth()+1)}.${pad(_now.getDate())} (${DAY[_now.getDay()]})`;
+
+/* 성공 애니메이션 (체크 + 물결 + 축하 알갱이) */
+function successHTML(){ return `<div class="sx" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="wave" cx="60" cy="60" r="52"/><circle class="wave b" cx="60" cy="60" r="52"/><circle class="wave c" cx="60" cy="60" r="52"/><circle class="fill" cx="60" cy="60" r="52"/><circle class="ring" cx="60" cy="60" r="52"/><path class="ck" d="M37 62 L53 77 L84 45"/></svg></div>`; }
+function playSuccess(root){ const sx=qs('.sx',root); qsa('.up',root).forEach((e,i)=>e.style.animationDelay=(1.25+i*.12)+'s'); if(sx) setTimeout(()=>FX.celebrate(sx,1.2),1150); }
+
+</script>

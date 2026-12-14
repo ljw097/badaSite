@@ -1,0 +1,26 @@
+<main class="app">
+  <div class="top">
+    <div class="hello"><p class="d"><span id="hdate"></span><span class="sep"></span>로그인</p><h1>다시 바다로.</h1><p>부원, 지원자, 학생, 선생님 모두 여기서 로그인해요.</p></div>
+    <div class="stage" data-pool="app" aria-hidden="true"></div>
+  </div>
+  <div class="grid lg-grid">
+    <section class="panel c5 lg-panel" id="panel">
+      <form id="lgForm" method="post" action="/login" novalidate autocomplete="on">
+        <div class="ph"><span>$ ssh bada</span></div>
+        <label class="f" for="lgId"><span id="lgIdLabel">아이디</span><input class="in" id="lgId" name="id" autocomplete="username" required></label>
+        <label class="f" for="lgPw"><span>비밀번호</span>
+          <span class="pw"><input class="in" id="lgPw" name="password" type="password" autocomplete="current-password" required><button type="button" class="pw-t" id="pwT" aria-label="비밀번호 보기">보기</button></span></label>
+        <label class="cbx"><input type="checkbox" name="remember" value="1" id="lgRem"><i aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg></i><span>로그인 유지</span></label>
+        <p class="lg-err" id="lgErr" role="alert"></p>
+        <button class="btn solid lg-btn" id="lgBtn" type="submit"><span class="bt">로그인</span></button>
+        <p class="lg-help" id="lgHelp"></p>
+      </form>
+    </section>
+    <aside class="panel c4 lg-side">
+      <div class="ph"><span>NOT YET</span></div>
+      <h3>아직 부원이 아니라면</h3>
+      <p>지원서는 로그인 없이 쓸 수 있어요. 모집 일정도 미리 확인해 보세요.</p>
+      <div class="acts2"><a class="btn sm solid" href="/apply" data-r="apply">지원하기</a><a class="btn sm line" href="/calendar" data-r="calendar">모집 일정</a><a class="btn sm ghost" id="lgSignup" href="#" hidden>계정 만들기</a></div>
+    </aside>
+  </div>
+</main>

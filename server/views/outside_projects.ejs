@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <%# GET /projects (로그인한 비부원) %>
+  <%- include('partials/common/head.html') %>
+  <%- include('partials/outside/head.html') %>
+  <%- include('partials/common/style.html') %>
+  <%- include('partials/common/app-style.html') %>
+</head>
+<body>
+  <%- include('partials/common/sea.html') %>
+  <%- include('partials/outside/nav.html') %>
+  <%- include('partials/outside/top.html') %>
+  <%- include('partials/outside/sections/projects.html') %>
+  <%- include('partials/outside/bottom.html') %>
+  <%# 서버 데이터: res.render(뷰, { user, data }) 로 넘긴 값 (api/index.js 의 page()) %>
+  <% if (locals.user) { %>
+  <script>
+    window.BADA_USER = <%- JSON.stringify(locals.user).replace(/</g, '\\u003c') %>;
+    window.BADA_DATA = <%- JSON.stringify(locals.data || null).replace(/</g, '\\u003c') %>;
+  </script>
+  <% } %>
+  <%- include('partials/outside/config.html') %>
+  <%- include('partials/common/sea-script.html') %>
+  <%- include('partials/common/app-core.html') %>
+  <%- include('partials/outside/script.html') %>
+</body>
+</html>

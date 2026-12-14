@@ -1,0 +1,15 @@
+<script>
+/* CONFIG: 부원 전용 화면 (inside)서버(EJS)가 로그인한 부원 정보를 window.BADA_USER, DB 데이터를 window.BADA_DATA 로 넣어 줍니다.
+   데이터가 없으면 각 칸에 '비어 있어요' 문구가 보여요. */
+const CONFIG={
+  api:"/api/inside",
+  routes:{home:"/",logout:"/logout",outside:"/outside"},
+  /* 화면별 주소: 서버 라우트와 맞추세요 */
+  paths:{home:"/", notice:"/notice", calendar:"/calendar", attend:"/attend", study:"/study", team:"/team", match:"/match", admin:"/admin"},
+  github:"https://github.com/"
+};
+const USER=window.BADA_USER||{id:"",name:"",gen:"",track:"",role:"member"};   // role: "member" | "admin"
+const DATA=Object.assign({notices:[],events:[],attendance:[],todayCheckin:null,tracks:{},assignments:[],formation:null,teams:[],pool:[],interviewPlace:"",applicants:[],members:[],attendCode:null,codelog:[]},window.BADA_DATA||{});
+
+const PAGE="inside";
+</script>

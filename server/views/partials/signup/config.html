@@ -1,0 +1,17 @@
+<script>
+/* CONFIG: 계정 만들기 (로그인 전)
+   POST /signup (JSON) 응답 {ok:true, redirect:"/"} 또는 {ok:false, field:"id", message:"..."}
+   성공하면 서버가 바로 로그인시켜 줍니다. */
+const CONFIG={
+  api:"",
+  routes:{home:"/",login:"/login",apply:"/apply",calendar:"/calendar"},
+  paths:{home:"/", about:"/about", tracks:"/tracks", projects:"/projects", year:"/year", join:"/join"},
+  signup:{
+    action:"/signup",
+    help:"지원서를 낸 뒤라면 지원서에 적은 학번과 이메일로 만들어야 지원 현황이 연결돼요.",
+    terms:"수집 항목: 학번, 이름, 이메일\n이용 목적: BADA 사이트 로그인과 지원, 행사 안내\n보유 기간: 탈퇴하거나 졸업할 때까지"
+  }
+};
+
+const PAGE="signup";
+</script>

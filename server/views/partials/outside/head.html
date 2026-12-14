@@ -1,0 +1,90 @@
+<title>BADA outside</title>
+<meta name="robots" content="noindex">
+<style>
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;counter-reset:s}
+.steps .s{position:relative;padding:18px 12px 4px 0;border-top:3px solid var(--rule)}
+.steps .s.done{border-top-color:var(--sea)}
+.steps .s.now{border-top-color:var(--ink)}
+.steps .s b{display:block;font-weight:500;font-size:15.5px}
+.steps .s span{font-family:var(--mono);font-size:12px;color:var(--ink3)}
+
+.steps .s.now b::after{content:"지금";font-family:var(--mono);font-size:11px;color:#fff;background:var(--sea);font-weight:400;padding:1px 6px;margin-left:8px;border-radius:2px;vertical-align:2px}
+.sb .lbl{font-family:var(--mono);font-size:11.5px;color:#93a7a3;letter-spacing:.06em}
+.sb h3{font-weight:500;font-size:22px;margin:8px 0 6px;line-height:1.4}
+.sb p{color:#b6c6c2;font-size:14.5px}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 14px}
+.slots label{display:flex;justify-content:space-between;gap:8px;border:1px solid #33474c;padding:11px 12px;cursor:pointer;font-family:var(--mono);font-size:13px;color:#dfe8e5}
+.slots label:hover{border-color:#6f8b8a}
+.slots input{position:absolute;opacity:0}
+.slots label.on{border-color:#8fe3dc;background:rgba(143,227,220,.08)}
+.slots label.full{opacity:.35;cursor:not-allowed}
+.slots small{color:#7f9591}
+.sb .btn{background:#e9f3f1;color:#0f1b1e}.sb .btn:hover{background:#fff}
+.sb .res{font-family:var(--mono);font-size:44px;font-weight:600;color:#8fe3dc;letter-spacing:-.02em;margin:6px 0}
+.sum{grid-template-columns:90px 1fr!important}
+.sum span{font-family:var(--mono);font-size:12px;color:var(--ink3);padding-top:2px}
+.evc h3{font-weight:500;font-size:18px;line-height:1.4;margin:6px 0 4px}
+.evc .k{font-family:var(--mono);font-size:11.5px;color:var(--sea)}
+.evc p{color:var(--ink2);font-size:14.5px}
+.evc .info{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:12.5px;color:var(--ink2);margin:14px 0 10px}
+.evc .foot3{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
+.evc .bar{flex:1;max-width:160px}
+.evc.joined{border-color:var(--sea);box-shadow:inset 3px 0 0 var(--sea)}
+.pj2{grid-template-columns:1fr auto;cursor:pointer}
+.pj2 h4{font-size:18px!important}
+.pj2 p,.pj2 .meta{grid-column:1/-1}
+.pj2 .more{grid-column:1/-1;display:none;color:var(--ink2);font-size:14px}
+.pj2.open .more{display:block}
+.qa h4::before{content:"Q. ";font-family:var(--mono);color:var(--sea)}
+.qa p::before{content:"A. ";font-family:var(--mono);color:var(--ink3)}
+.qa p.wait{color:var(--ink3)}
+.stat .big{font-size:34px}
+.mchart{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:16px;align-items:end;height:170px;margin-top:6px}
+.mchart .c{display:flex;gap:4px;align-items:end;height:100%;position:relative}
+.mchart .c i{flex:1;background:var(--sea);height:var(--v);position:relative}
+.mchart .c i.b{background:#c98a2c}
+.mchart .c span{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-family:var(--mono);font-size:11.5px;color:var(--ink3)}
+.mchart .c i::after{content:attr(data-v);position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:10.5px;color:var(--ink2)}
+.legend{display:flex;gap:16px;font-family:var(--mono);font-size:11.5px;color:var(--ink3);margin-top:34px}
+.legend i{display:inline-block;width:9px;height:9px;margin-right:6px;background:var(--sea)}.legend i.b{background:#c98a2c}
+@media print{
+  #beach,.nav,.turtle,.tcard,.top .stage,.vh .acts2{display:none!important}
+  html,body{background:#fff}.panel{background:#fff;border-color:#bbb;break-inside:avoid}.app{width:100%;padding:0}
+}
+@media (max-width:700px){
+  .steps{grid-template-columns:1fr 1fr;row-gap:34px}
+  .slots{grid-template-columns:1fr}
+}
+
+/* 질문하기 */
+.ask{display:flex;flex-direction:column;gap:14px}
+.askbox{position:relative;background:#fbf8f1;border:1px solid var(--rule2);border-radius:var(--rad-s);transition:border-color .25s,box-shadow .25s,background .25s}
+.askbox::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--sea),#8fe3dc);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.8,.2,1);border-radius:0 0 var(--rad-s) var(--rad-s)}
+.askbox:focus-within{border-color:var(--ink2);background:#fdfbf6;box-shadow:0 10px 24px -18px rgba(18,29,33,.5)}
+.askbox:focus-within::after{transform:scaleX(1)}
+.askbox textarea{display:block;width:100%;border:0;outline:0;background:transparent;resize:none;font:inherit;font-size:15.5px;line-height:1.65;color:var(--ink);padding:14px 16px 34px;min-height:84px;transition:height .18s ease}
+.askph{position:absolute;left:16px;top:14px;right:16px;font-size:15.5px;line-height:1.65;color:var(--ink3);pointer-events:none;transition:opacity .28s,transform .28s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.askph.out{opacity:0;transform:translateY(-6px)}
+.askbox.filled .askph{opacity:0;transform:translateY(-4px)}
+.askfoot{position:absolute;right:12px;bottom:9px;display:flex;align-items:center;gap:7px;pointer-events:none}
+.askfoot .cnt{font-family:var(--mono);font-size:11px;color:var(--ink3);transition:color .2s}
+.ring svg{width:16px;height:16px;display:block;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke:var(--rule2);stroke-width:2.4}
+.ring circle.v{stroke:var(--sea);stroke-dasharray:50.27;stroke-dashoffset:50.27;stroke-linecap:round;transition:stroke-dashoffset .2s,stroke .2s}
+.askbox.warn .ring circle.v{stroke:#c98a2c}.askbox.warn .cnt{color:#a8661a}
+.askbox.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-2px)}}
+.askact{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#askBtn{transition:opacity .25s,transform .18s,background .25s}
+#askBtn[disabled]{opacity:.35}
+.cbx .sw{position:relative;display:inline-grid;margin-left:auto;font-size:12.5px;color:var(--ink3)}
+.cbx .sw>span{grid-area:1/1;transition:opacity .25s,transform .25s}
+.cbx .sw .off{opacity:0;transform:translateY(5px)}
+.cbx input:not(:checked)~.sw .on{opacity:0;transform:translateY(-5px)}
+.cbx input:not(:checked)~.sw .off{opacity:1;transform:none}
+.qa.new{animation:qaIn .7s cubic-bezier(.2,.8,.2,1)}
+.qa.new h4{animation:qaHi 2.4s ease}
+@keyframes qaIn{from{opacity:0;transform:translateY(-10px)}}
+@keyframes qaHi{0%,30%{background:rgba(11,127,147,.12)}100%{background:transparent}}
+
+</style>

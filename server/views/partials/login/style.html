@@ -1,0 +1,28 @@
+<!-- 로그인·회원가입 공통 스타일 -->
+<style>
+.lg-grid{align-items:start}
+.lg-panel{padding:26px 26px 22px}
+.lg-panel .ph{margin-bottom:18px}
+.pw{position:relative;display:block}
+.pw .in{padding-right:58px}
+.pw-t{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:11.5px;color:var(--ink3);padding:6px 8px}
+.pw-t:hover{color:var(--ink)}
+.cbx{display:inline-flex;align-items:center;gap:9px;font-size:14px;color:var(--ink2);cursor:pointer;margin:2px 0 4px;user-select:none}
+.cbx input{position:absolute;opacity:0;pointer-events:none}
+.cbx i{width:18px;height:18px;border:1.5px solid var(--rule2);border-radius:var(--rad-s,3px);display:grid;place-items:center;background:#fbf8f1;transition:background .2s,border-color .2s}
+.cbx svg{width:12px;height:12px;fill:none;stroke:#f3ede0;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16;stroke-dashoffset:16;transition:stroke-dashoffset .28s ease .05s}
+.cbx input:checked+i{background:var(--ink);border-color:var(--ink)}
+.cbx input:checked+i svg{stroke-dashoffset:0}
+.cbx input:focus-visible+i{outline:2px solid var(--sea);outline-offset:2px}
+.lg-err{min-height:20px;font-size:13.5px;color:#b14a36;margin:8px 0 6px}
+.lg-btn{width:100%;justify-content:center}
+.lg-btn.loading{opacity:.7;pointer-events:none}
+.lg-help{font-size:13px;color:var(--ink3);margin-top:14px;line-height:1.6}
+.lg-side h3{font-weight:500;font-size:19px;margin-bottom:6px}
+.lg-side p{color:var(--ink2);font-size:14.5px;line-height:1.65;margin-bottom:16px}
+.acts2{display:flex;gap:8px;flex-wrap:wrap}
+.lg-panel.shake{animation:lgShake .4s}
+@keyframes lgShake{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@media (max-width:900px){.lg-grid .c5,.lg-grid .c4{grid-column:1/-1}}
+
+</style>

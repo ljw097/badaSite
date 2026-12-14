@@ -1,0 +1,316 @@
+/* 화면에 넘길 데이터(BADA_DATA)를 DB에서 만들어 주는 곳.
+   모양은 views/partials/{inside,outside}/config.html 의 데모 DATA 와 같게 맞춘다. */
+const db = require('./db');
+
+/* 공통 도우미 */
+
+// DB 문자열 'YYYY-MM-DD HH:MM:SS' -> 화면용 'YYYY-MM-DDTHH:MM'
+const dt = s => (s ? String(s).slice(0, 16).replace(' ', 'T') : null);
+const day = s => (s ? String(s).slice(0, 10) : null);
+const hm = s => (s ? String(s).slice(0, 5) : '');
+// KST 문자열 -> 밀리초
+const ms = s => new Date(String(s).replace(' ', 'T') + '+09:00').getTime();
+
+const kstNow = () => new Date(Date.now() + 9 * 3600 * 1000);
+const todayKST = () => kstNow().toISOString().slice(0, 10);
+
+// 학년도는 3월에 시작
+function schoolYearStart() {
+    const n = kstNow();
+    const y = n.getUTCMonth() + 1 >= 3 ? n.getUTCFullYear() : n.getUTCFullYear() - 1;
+    return `${y}-03-01`;
+}
+
+const TRACK_NAME = { web: 'Web', algo: 'Algorithm', ai: 'AI', sys: 'Systems' };
+
+// 지원서 번호: BADA-2026-0012 <-> 12
+const appCode = row => `BADA-${String(row.created_at || new Date().getFullYear()).slice(0, 4)}-${String(row.id).padStart(4, '0')}`;
+const appIdFromCode = code => {
+    const m = /(\d+)$/.exec(String(code));
+    return m ? Number(m[1]) : null;
+};
+
+// 학번 10312 -> '1학년 3반'
+const sidToGrade = sid => (/^\d{5}$/.test(sid) ? `${sid[0]}학년 ${Number(sid.slice(1, 3))}반` : sid);
+
+async function getSetting(k, def = null) {
+    const [rows] = await db.query('SELECT v FROM settings WHERE k = ?', [k]);
+    return rows.length ? json(rows[0].v) : def;
+}
+async function setSetting(k, v) {
+    await db.query('INSERT INTO settings (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)', [k, JSON.stringify(v)]);
+}
+
+// JSON 칸: MySQL 은 객체로, MariaDB 는 문자열로 돌려줘서 둘 다 받음
+const json = v => {
+    if (typeof v !== 'string' || !/^\s*[[{]/.test(v)) return v;   // 이미 풀린 값(문자열 설정 포함)은 그대로
+    try { return JSON.parse(v); } catch (e) { return v; }
+};
+const asArr = v => { v = json(v); return Array.isArray(v) ? v : []; };
+// 팀 JSON 이 빠진 칸 없이 오도록
+const normTeam = t => ({
+    ...t,
+    members: asArr(t.members), requests: asArr(t.requests), cards: asArr(t.cards),
+    events: asArr(t.events), pages: asArr(t.pages),
+    recruit: t.recruit || { open: false, need: [], idea: '' },
+});
+
+async function loadTeams() {
+    const [rows] = await db.query('SELECT data FROM teams ORDER BY updated_at');
+    return rows.map(r => normTeam(json(r.data)));
+}
+
+/* 출석률이번 학년도에 지난 정기 모임(meet) 기준. 출석, 공결 1, 지각 0.5, 기록 없음 = 결석 */
+async function memberStats() {
+    const from = schoolYearStart(), today = todayKST();
+    const [[{ meets }]] = await db.query(
+        "SELECT COUNT(*) AS meets FROM events WHERE is_inside = 1 AND type = 'meet' AND date >= ? AND date < ?",
+        [from, today]
+    );
+    const [rows] = await db.query(
+        `SELECT u.uid, u.name, u.gen, u.track, u.role, u.position,
+                COALESCE(SUM(a.status IN ('ok','excused')), 0) AS ok,
+                COALESCE(SUM(a.status = 'late'), 0) AS late
+         FROM users u
+         LEFT JOIN attendance a ON a.uid = u.uid
+              AND a.event_id IN (SELECT id FROM events WHERE is_inside = 1 AND type = 'meet' AND date >= ? AND date < ?)
+         WHERE u.role IN ('member','admin')
+         GROUP BY u.uid ORDER BY u.gen, u.name`,
+        [from, today]
+    );
+    return rows.map(r => ({
+        uid: r.uid, name: r.name, gen: r.gen || '', track: r.track || '',
+        role: r.position || (r.role === 'admin' ? '운영진' : '부원'),
+        att: meets ? Math.round(((Number(r.ok) + Number(r.late) * 0.5) / meets) * 100) : null,   // 모임이 없으면 null(-)
+    }));
+}
+
+/* 부원 화면 (inside) */
+
+async function insideData(user) {
+    const today = todayKST();
+    const admin = user.role === 'admin';
+
+    const [noticeRows] = await db.query(
+        'SELECT id, title, body, author, pin, created_at FROM notices ORDER BY created_at DESC LIMIT 200'
+    );
+    const notices = noticeRows.map(n => ({ id: n.id, title: n.title, body: n.body || '', by: n.author, at: dt(n.created_at), pin: !!n.pin }));
+
+    const [eventRows] = await db.query(
+        'SELECT id, date, time, title, type, place FROM events WHERE is_inside = 1 AND date >= ? - INTERVAL 180 DAY ORDER BY date, time',
+        [today]
+    );
+    const events = eventRows.map(e => ({ date: day(e.date), time: hm(e.time), title: e.title, type: e.type, place: e.place || '' }));
+
+    // 내 출석 기록 (지난 모임, 오래된 것부터)
+    const [attRows] = await db.query(
+        `SELECT a.status FROM events e LEFT JOIN attendance a ON a.event_id = e.id AND a.uid = ?
+         WHERE e.is_inside = 1 AND e.type = 'meet' AND e.date >= ? AND e.date < ? ORDER BY e.date`,
+        [user.id, schoolYearStart(), today]
+    );
+    const attendance = attRows.map(r => r.status || 'absent');
+
+    const [todayRows] = await db.query(
+        `SELECT a.status, a.checked_at FROM attendance a JOIN events e ON e.id = a.event_id
+         WHERE a.uid = ? AND e.type = 'meet' AND e.date = ? LIMIT 1`,
+        [user.id, today]
+    );
+    const todayCheckin = todayRows[0] ? { time: hm(String(todayRows[0].checked_at).slice(11)), late: todayRows[0].status === 'late' } : null;
+
+    const [asgRows] = await db.query(
+        `SELECT a.id, a.track, a.week, a.title, a.due, s.url, s.status AS sst, s.feedback, s.submitted_at
+         FROM assignments a LEFT JOIN submissions s ON s.assignment_id = a.id AND s.uid = ?
+         ORDER BY a.due DESC`,
+        [user.id]
+    );
+    const assignments = asgRows.map(a => {
+        const due = day(a.due);
+        let status = 'todo';
+        if (a.sst === 'done') status = 'done';
+        else if (a.sst === 'review') status = day(a.submitted_at) > due ? 'late' : 'review';
+        return { id: a.id, track: a.track, week: a.week, title: a.title, due, status, url: a.url || undefined, feedback: a.feedback || undefined };
+    });
+
+    const teams = await loadTeams();
+    const inHackathon = new Set(teams.filter(t => t.kind === 'hackathon').flatMap(t => t.members));
+    const [poolRows] = await db.query(
+        'SELECT u.name, u.gen, u.track, p.skills, p.note FROM team_pool p JOIN users u ON u.uid = p.uid'
+    );
+    const pool = poolRows.filter(p => !inHackathon.has(p.name)).map(p => ({ ...p, gen: p.gen || '', track: p.track || '', note: p.note || '' }));
+
+    const stats = await memberStats();
+    const members = stats.map(({ uid, ...m }) => (admin ? m : { ...m, att: null }));   // 출석률은 운영진만
+
+    const data = {
+        notices, events, attendance, todayCheckin, assignments, teams, pool, members,
+        tracks: await getSetting('tracks', {}),
+        formation: await getSetting('formation', null),
+        interviewPlace: await getSetting('interviewPlace', ''),
+        applicants: [],
+    };
+
+    if (admin) {
+        const [apps] = await db.query('SELECT * FROM applications ORDER BY created_at DESC');
+        data.applicants = apps.map(a => ({
+            id: appCode(a), name: a.name, grade: sidToGrade(a.sid),
+            track: asArr(a.tracks).map(t => TRACK_NAME[t] || t).join(', '),
+            at: day(a.created_at), status: a.status, score: a.score, memo: a.memo || '',
+            iv: dt(a.interview_at), ivReq: a.iv_request || null,
+        }));
+
+        const [codes] = await db.query(
+            'SELECT code, created_at, expires_at FROM attend_codes WHERE expires_at > NOW() ORDER BY id DESC LIMIT 1'
+        );
+        data.attendCode = codes[0] ? { code: codes[0].code, start: ms(codes[0].created_at), exp: ms(codes[0].expires_at) } : null;
+
+        const [log] = await db.query(
+            `SELECT u.name, a.checked_at FROM attendance a JOIN users u ON u.uid = a.uid JOIN events e ON e.id = a.event_id
+             WHERE e.type = 'meet' AND e.date = ? ORDER BY a.checked_at DESC`,
+            [today]
+        );
+        data.codelog = log.map(l => ({ name: l.name, time: hm(String(l.checked_at).slice(11)) }));
+    }
+    return data;
+}
+
+/* 비부원 화면 (outside) */
+
+async function findApplication(user) {
+    const [rows] = await db.query(
+        'SELECT * FROM applications WHERE uid = ? ORDER BY created_at DESC LIMIT 1',
+        [user.id]
+    );
+    return rows[0] || null;
+}
+
+async function applicationView(user) {
+    const a = await findApplication(user);
+    const plan = (await getSetting('applySteps', {})) || {};
+    const plus = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+    const submitted = a ? day(a.created_at) : todayKST();
+    const steps = {
+        submitted,
+        review: plan.review || plus(submitted, 1),
+        interview: plan.interview || plus(submitted, 7),
+        result: plan.result || plus(submitted, 14),
+    };
+    if (!a) return null;   // 화면에서 '아직 접수된 지원서가 없어요'
+
+    const stage = { new: 'submitted', review: 'review', interview: 'interview', pass: 'result', fail: 'result' }[a.status];
+    return {
+        id: appCode(a),
+        track: asArr(a.tracks).map(t => TRACK_NAME[t] || t).join(', '),
+        submittedAt: dt(a.created_at),
+        stage, steps,
+        interview: a.interview_at ? {
+            at: dt(a.interview_at),
+            place: await getSetting('interviewPlace', ''),
+            note: await getSetting('interviewNote', ''),
+        } : null,
+        interviewRequest: a.iv_request ? { reason: a.iv_request } : null,
+        result: ['pass', 'fail'].includes(a.status) ? a.status : null,
+    };
+}
+
+async function reportData() {
+    const from = schoolYearStart(), today = todayKST();
+    const stats = await memberStats();
+    const tracks = (await getSetting('tracks', {})) || {};
+
+    const [[{ projects }]] = await db.query("SELECT COUNT(*) AS projects FROM projects WHERE status <> 'arch'");
+
+    // 월별 정기 모임 수, 출석률, 과제 제출률
+    const [meetRows] = await db.query(
+        `SELECT DATE_FORMAT(e.date, '%Y-%m') AS ym, COUNT(DISTINCT e.id) AS meets,
+                COALESCE(SUM(a.status IN ('ok','excused')), 0) + COALESCE(SUM(a.status = 'late'), 0) * 0.5 AS score
+         FROM events e LEFT JOIN attendance a ON a.event_id = e.id
+         WHERE e.is_inside = 1 AND e.type = 'meet' AND e.date >= ? AND e.date < ?
+         GROUP BY ym`,
+        [from, today]
+    );
+    const [asgRows] = await db.query(
+        `SELECT DATE_FORMAT(a.due, '%Y-%m') AS ym, a.track, COUNT(DISTINCT a.id) AS n, COUNT(s.uid) AS subs
+         FROM assignments a LEFT JOIN submissions s ON s.assignment_id = a.id
+         WHERE a.due >= ? AND a.due < ? GROUP BY ym, a.track`,
+        [from, today]
+    );
+    const perTrack = {};
+    stats.forEach(m => { perTrack[m.track] = (perTrack[m.track] || 0) + 1; });
+    const nMembers = stats.length || 1;
+
+    const months = [];
+    for (let d = new Date(from + 'T00:00:00Z'); d.toISOString().slice(0, 7) <= today.slice(0, 7); d.setUTCMonth(d.getUTCMonth() + 1)) {
+        months.push(d.toISOString().slice(0, 7));
+    }
+    const monthly = months.map(ym => {
+        const m = meetRows.find(r => r.ym === ym);
+        const a = asgRows.filter(r => r.ym === ym);
+        const expected = a.reduce((s, r) => s + Number(r.n) * (perTrack[r.track] || 0), 0);
+        const subs = a.reduce((s, r) => s + Number(r.subs), 0);
+        return {
+            m: `${Number(ym.slice(5))}월`,
+            meets: m ? Number(m.meets) : 0,
+            att: m ? Math.round((Number(m.score) / (Number(m.meets) * nMembers)) * 100) : 0,
+            asg: expected ? Math.min(100, Math.round((subs / expected) * 100)) : 0,
+        };
+    }).filter(x => x.meets || x.asg);
+
+    const allAsg = asgRows.reduce((s, r) => s + Number(r.n) * (perTrack[r.track] || 0), 0);
+    const allSubs = asgRows.reduce((s, r) => s + Number(r.subs), 0);
+
+    const [log] = await db.query('SELECT date, title, `desc` FROM activity_log ORDER BY date DESC LIMIT 30');
+
+    return {
+        members: stats.length,
+        avgAtt: (a => (a.length ? Math.round(a.reduce((s, m) => s + m.att, 0) / a.length) : 0))(stats.filter(m => m.att != null)),
+        submitRate: allAsg ? Math.min(100, Math.round((allSubs / allAsg) * 100)) : 0,
+        projects: Number(projects),
+        monthly: monthly.length ? monthly : [{ m: `${Number(today.slice(5, 7))}월`, meets: 0, att: 0, asg: 0 }],
+        tracks: Object.entries(tracks).map(([name, t]) => ({ name, n: perTrack[name] || 0, week: `${t.now}/${t.weeks}` })),
+        log: log.map(l => ({ date: day(l.date), title: l.title, desc: l.desc || '' })),
+    };
+}
+
+async function outsideData(user) {
+    const today = todayKST();
+
+    const [evRows] = await db.query(
+        `SELECT e.id, e.date, e.time, e.title, e.kind, e.place, e.cap, e.desc, e.audience,
+                (SELECT COUNT(*) FROM event_joins j WHERE j.event_id = e.id) AS joined,
+                EXISTS(SELECT 1 FROM event_joins j WHERE j.event_id = e.id AND j.uid = ?) AS mine
+         FROM events e
+         WHERE e.audience IS NOT NULL AND FIND_IN_SET(?, e.audience) AND e.date >= ? - INTERVAL 30 DAY
+         ORDER BY e.date, e.time`,
+        [user.id, user.type, today]
+    );
+    const events = evRows.map(e => ({
+        id: String(e.id), title: e.title, kind: e.kind || '행사', date: day(e.date), time: hm(e.time),
+        place: e.place || '', cap: e.cap, joined: Number(e.joined), mine: !!e.mine,
+        for: String(e.audience).split(','), desc: e.desc || '',
+    }));
+
+    const [projects] = await db.query('SELECT id, name, `desc`, stack, team, status, year, url FROM projects ORDER BY sort, name');
+
+    const [qRows] = await db.query(
+        'SELECT id, q, a, created_at FROM qna WHERE a IS NOT NULL AND (uid IS NULL OR uid <> ?) ORDER BY answered_at DESC LIMIT 100',
+        [user.id]
+    );
+    const [myRows] = await db.query('SELECT id, q, a, anonymous, created_at FROM qna WHERE uid = ? ORDER BY created_at DESC', [user.id]);
+
+    const data = {
+        events,
+        projects: projects.map(p => ({ ...p, desc: p.desc || '', stack: p.stack || '', team: p.team || '', year: p.year || '', url: p.url || '' })),
+        qna: qRows.map(q => ({ id: q.id, q: q.q, a: q.a, at: day(q.created_at) })),
+        myq: myRows.map(q => ({ id: q.id, q: q.q, a: q.a, at: day(q.created_at), anon: !!q.anonymous })),
+        application: null,
+        report: null,
+    };
+    if (user.type === 'applicant') data.application = await applicationView(user);
+    if (user.type === 'teacher') data.report = await reportData();
+    return data;
+}
+
+module.exports = {
+    dt, day, hm, ms, todayKST, TRACK_NAME, appCode, appIdFromCode, sidToGrade,
+    json, getSetting, setSetting, normTeam, findApplication, insideData, outsideData,
+};

@@ -1,0 +1,89 @@
+<main class="app">
+  <div class="top ap-top">
+    <div class="hello"><p class="d"><span id="hdate"></span><span class="sep"></span>신입 부원 모집</p><h1>BADA에 지원하기</h1><p>5단계, 10분이면 충분해요. 쓰는 동안 이 브라우저에 자동으로 임시저장돼요.</p></div>
+    <div class="stage" data-pool="app" aria-hidden="true"></div>
+  </div>
+  <div class="ap-grid">
+    <aside class="panel ap-side" aria-label="지원 단계">
+      <div class="deadline" id="deadline"></div>
+      <div class="prog"><div class="bar" id="bar" style="--v:0%"><i></i></div><span class="meta" id="stepNo">1 / 5</span></div>
+      <ol class="steps" id="steps"></ol>
+      <div class="meta" id="saved" aria-live="polite"></div>
+    </aside>
+    <section class="panel ap-panel" id="panel">
+    <form id="apForm" novalidate autocomplete="on">
+      <!-- 1. 기본 정보 -->
+      <fieldset class="step" data-step="0">
+        <h1>바다에 들어가기 전에,<br>이름부터 알려주세요.</h1>
+        <div class="g2">
+          <div class="field" data-f="name"><label for="name">이름</label><input class="in" id="name" name="name" autocomplete="name" placeholder="홍길동" required><span class="msg"></span></div>
+          <div class="field" data-f="sid"><label for="sid">학번 <small>5자리</small></label><input class="in" id="sid" name="sid" inputmode="numeric" maxlength="5" placeholder="20512" required><span class="msg"></span></div>
+          <div class="field" data-f="phone"><label for="phone">연락처</label><input class="in" id="phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" required><span class="msg"></span></div>
+          <div class="field" data-f="email"><label for="email">이메일</label><input class="in" id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required><span class="msg"></span></div>
+        </div>
+      </fieldset>
+
+      <!-- 2. 트랙 -->
+      <fieldset class="step" data-step="1" hidden>
+        <h1>어느 물길로 가고 싶나요?</h1>
+        <p class="sub">관심 있는 트랙을 1~2개 고르세요. 들어온 뒤에 바꿔도 괜찮아요.</p>
+        <div class="field" data-f="tracks"><span class="flabel">관심 트랙 <small>최대 2개</small></span>
+          <div class="tracks" id="tracks"></div><span class="msg"></span></div>
+        <div class="field" data-f="level"><span class="flabel">지금 나의 수준</span>
+          <div class="levels" id="levels"></div><span class="msg"></span></div>
+        <div class="field"><span class="flabel">써 본 언어와 도구 <small>선택</small></span><div class="tags" id="langs"></div></div>
+      </fieldset>
+
+      <!-- 3. 자기소개 -->
+      <fieldset class="step" data-step="2" hidden>
+        <h1>왜 바다에 들어오고 싶나요?</h1>
+        <div class="field" data-f="motive"><label for="motive">지원 동기 <small>100~600자</small></label>
+          <textarea class="in" id="motive" name="motive" maxlength="600" placeholder="BADA에서 무엇을 배우고, 무엇을 해보고 싶은지 자유롭게 적어주세요." required></textarea>
+          <div class="hintx"><span class="msg"></span><span class="cnt" data-for="motive">0 / 600</span></div></div>
+        <div class="field" data-f="build"><label for="build">만들어 보고 싶은 것 <small>선택, 300자</small></label>
+          <textarea class="in" id="build" name="build" maxlength="300" placeholder="예: 급식 메뉴를 알려주는 앱, 교내 분실물 찾기 서비스"></textarea>
+          <div class="hintx"><span class="msg"></span><span class="cnt" data-for="build">0 / 300</span></div></div>
+        <div class="field" data-f="link"><label for="link">GitHub나 포트폴리오 링크 <small>선택</small></label>
+          <input class="in" id="link" name="link" type="url" placeholder="https://github.com/아이디"><span class="msg"></span></div>
+      </fieldset>
+
+      <!-- 4. 면접 시간 -->
+      <fieldset class="step" data-step="3" hidden>
+        <h1>면접 가능한 시간을<br>모두 골라주세요.</h1>
+        <p class="sub">면접 시간은 운영진이 정해서 알려 드려요. 가능한 시간을 많이 고를수록 배정이 쉬워요.</p>
+        <div class="field" data-f="slots"><div class="slots" id="slots"></div><span class="msg"></span></div>
+      </fieldset>
+
+      <!-- 5. 확인 -->
+      <fieldset class="step" data-step="4" hidden>
+        <h1>마지막으로 확인해 주세요.</h1>
+        <div class="review" id="review"></div>
+        <div class="field" data-f="agree">
+          <label class="check cbx"><input type="checkbox" id="agree" name="agree" required><span class="box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l3 3 6-6.8"/></svg></span><span>개인정보 수집 및 이용에 동의합니다. <small>(필수)</small></span></label>
+          <details class="terms"><summary>자세히 보기</summary><p id="termsText"></p></details>
+          <span class="msg"></span></div>
+        <p class="form-err" id="formErr" role="alert"></p>
+      </fieldset>
+
+      <div class="nav-row">
+        <button class="btn line" type="button" id="back">이전</button>
+        <button class="btn solid" type="submit" id="nextBtn"><span class="spin"></span><span class="bt">다음</span></button>
+      </div>
+    </form>
+
+
+    <div class="done" id="done" hidden>
+      <div class="success"><div id="doneArt"></div>
+        <h1 class="up">지원서가 파도를 타고<br>BADA에 도착했어요.</h1>
+        <p class="sub up" id="doneText"></p>
+        <div class="done-id up" id="doneId"></div>
+        <div class="acts2 up" style="justify-content:center;margin-top:26px"><a class="btn line" href="/calendar" data-r="calendar">일정 보기</a><a class="btn solid" href="/outside" data-r="outside">지원 현황 보기</a></div>
+      </div>
+    </div>
+    <div class="done" id="closed" hidden><h1>이번 모집은 마감됐어요.</h1>
+      <p class="sub">다음 모집 일정은 일정 페이지와 공지에서 안내할게요.</p>
+      <div class="acts2" style="margin-top:22px"><a class="btn solid" href="/calendar" data-r="calendar">일정 보기</a></div>
+    </div>
+    </section>
+  </div>
+</main>
