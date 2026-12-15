@@ -329,7 +329,10 @@ function viewApp(a){ const row=(k,v)=>v?`<div class="kv"><span>${k}</span><div>$
     <h4 class="apph">만들어 본 것</h4><p class="appt">${E(a.build)||'<span class="meta">비어 있습니다</span>'}</p>`;
   const acts=[{label:'닫기',cls:'ghost'}];
   if(a.account&&!isMem(a.accountRole)) acts.push({label:'부원으로 등록',cls:'solid',onClick:()=>{ setTimeout(()=>addMember({uid:a.account,name:a.name,track:a.tracks[0]||'',appId:a.id}),250); }});
+  acts.unshift({label:'지원서 삭제',cls:'ghost danger',onClick:()=>{ setTimeout(()=>delApp(a),250); }});
   openModal({title:`${a.name} (${a.id})`,meta:`${a.grade}, ${fmtD(a.at)} 제출, ${AS[a.status][0]}`,body,actions:acts}); }
+function delApp(a){ confirmModal({title:`${a.name} 님의 지원서를 삭제하시겠습니까?`,meta:a.id,body:'지원 내용, 점수, 메모, 면접 시간이 모두 지워지고 되돌릴 수 없습니다. 가입한 계정은 그대로 남습니다.',ok:'삭제',danger:true,
+  onOk:async()=>{ await api('/applicants/'+a.id,null,'DELETE'); apps=apps.filter(x=>x!==a); drawApps(); toast('지원서를 삭제했습니다'); }}); }
 function autoIv(){ const tg=apps.filter(a=>a.status==='interview'&&!a.iv);
   if(!tg.length){ toast('시간이 비어 있는 면접 대상자가 없습니다'); return; }
   const d=new Date(); d.setDate(d.getDate()+3); const def=`${iso(d)}T16:40`;
@@ -678,7 +681,7 @@ function drawFmAdmin(){ const open=teams.filter(t=>t.kind==='hackathon'&&t.membe
     <p class="sub">팀을 못 구한 사람을 빈자리가 있는 팀에 나눠 넣는 안을 만듭니다. 팀이 '구함'으로 적은 역할과 트랙이 맞는 곳을 먼저 채우고, 인원이 적은 팀부터 채웁니다.</p>
     <div class="acts2" style="margin-top:14px"><button class="btn sm line" id="autoPlan" type="button" ${!none?'disabled':''}>편성안 만들기</button></div><div id="planBox" style="margin-top:14px"></div>`;
   $$('autoPlan').onclick=()=>{ const slots=teams.filter(t=>t.kind==='hackathon').map(t=>({t,n:t.members.length,add:[]}));
-    const fit=(p,s)=>{ const need=(s.t.recruit.need||[]).join(' '); return (/AI/.test(need)&&p.track==='AI'?2:0)+(/백엔드/.test(need)&&/Systems|Algorithm/.test(p.track)?2:0)+(/프론트|디자인/.test(need)&&p.track==='Web'?2:0)+(s.t.members.some(n=>memberInfo(n).track===p.track)?0:1); };
+    const fit=(p,s)=>{ const need=(s.t.recruit.need||[]).join(' '); return (/AI/.test(need)&&p.track==='AI'?2:0)+(/백엔드|프론트|웹/.test(need)&&p.track==='Web'?2:0)+(/앱|모바일/.test(need)&&p.track==='App'?2:0)+(/게임|유니티/.test(need)&&p.track==='Game'?2:0)+(s.t.members.some(n=>memberInfo(n).track===p.track)?0:1); };
     const plan=[], left=[];
     pool.forEach(p=>{ const c=slots.filter(s=>s.n+s.add.length<s.t.cap).sort((a,b)=>fit(p,b)-fit(p,a)||(a.n+a.add.length)-(b.n+b.add.length))[0]; if(c){ c.add.push(p); plan.push([p,c.t]); } else left.push(p); });
     /* 남은 사람이 최소 인원 이상이면 새 팀 */

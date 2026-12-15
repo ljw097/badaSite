@@ -214,14 +214,14 @@ CREATE TABLE IF NOT EXISTS tracks (
 -- 기본 트랙은 처음 한 번만 (운영진이 지운 트랙이 배포 때 되살아나지 않게 settings 에 표시)
 INSERT INTO tracks (id, name, title, sym, summary, descr, stack, sort)
 SELECT * FROM (
-    SELECT 'web' AS id, 'Web' AS name, 'Web & App' AS title, '</>' AS sym, '서비스를 만들고 배포까지' AS summary,
-           'HTML, CSS, JS부터 서버, 데이터베이스, 배포까지. 한 학기에 서비스 하나를 완성합니다.' AS descr, 'TypeScript, React, Node.js' AS stack, 1 AS sort
-    UNION ALL SELECT 'algo', 'Algorithm', 'Algorithm', 'O(n)', '자료구조, 알고리즘, 대회',
-           '자료구조와 알고리즘을 체계적으로. 주간 문제 풀이와 리뷰로 대회를 준비합니다.', 'C++, Python, BOJ', 2
-    UNION ALL SELECT 'ai', 'AI', 'AI & Data', '∇f', '데이터 분석과 모델 학습',
-           '데이터 분석에서 모델 학습, 서빙까지. 수식은 코드로 확인하고 결과는 데모로 보여줍니다.', 'PyTorch, NumPy, Pandas', 3
-    UNION ALL SELECT 'sys', 'Systems', 'Systems', '$_', '리눅스, 네트워크, 보안',
-           '리눅스, 네트워크, 컴퓨터 구조, 보안. 화면 아래에서 일어나는 일을 파고듭니다.', 'Linux, C, CTF', 4
+    SELECT 'ai' AS id, 'AI' AS name, 'AI' AS title, '∇f' AS sym, '데이터를 다루고 모델을 직접 학습' AS summary,
+           '파이썬과 데이터 분석부터 머신러닝, 딥러닝 모델 학습과 서비스 연결까지. 결과는 직접 써 볼 수 있는 데모로 만듭니다.' AS descr, 'Python, NumPy, Pandas, PyTorch' AS stack, 1 AS sort
+    UNION ALL SELECT 'web', 'Web', 'Web', '</>', '웹 서비스를 만들고 배포까지',
+           'HTML, CSS, JavaScript부터 서버와 데이터베이스, 배포까지. 한 학기에 실제로 쓰이는 웹 서비스 하나를 완성합니다.', 'JavaScript, React, Node.js', 2
+    UNION ALL SELECT 'app', 'App', 'App', '▯', '스마트폰 앱을 만들고 출시까지',
+           '화면 설계와 상태 관리, 서버 연동을 거쳐 휴대폰에서 돌아가는 앱을 만듭니다. 스토어 배포까지 경험합니다.', 'Flutter, Kotlin, Swift', 3
+    UNION ALL SELECT 'game', 'Game', 'Game', '▶', '게임 엔진으로 게임 만들기',
+           '게임 엔진의 기본부터 물리, 애니메이션, 레벨 디자인까지. 다른 사람이 끝까지 플레이할 수 있는 게임 하나를 완성합니다.', 'Unity, C#', 4
 ) d WHERE NOT EXISTS (SELECT 1 FROM settings WHERE k = 'tracks_seeded');
 INSERT IGNORE INTO settings (k, v) VALUES ('tracks_seeded', 'true');
 

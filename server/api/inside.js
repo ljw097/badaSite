@@ -496,6 +496,15 @@ router.patch('/applicants/:id', adminOnly, h(async (req, res) => {
     res.json({ ok: true });
 }));
 
+// 지원서 삭제. 연결된 계정은 남음
+router.delete('/applicants/:id', adminOnly, h(async (req, res) => {
+    const id = appIdFromCode(req.params.id);
+    if (!id) return bad(res, 400, '지원서 번호가 올바르지 않습니다.');
+    const [r] = await db.query('DELETE FROM applications WHERE id = ?', [id]);
+    if (!r.affectedRows) return bad(res, 404, '없는 지원서입니다.');
+    res.json({ ok: true });
+}));
+
 /* 운영진: 부원 관리
    부원 = users.role 이 member 또는 admin. 추가는 이미 가입한 계정(지원자, 학생)을 부원으로 올리는 방식,
    내보내기는 계정을 지우지 않고 학생으로 내림 (출석, 과제 기록은 남음) */
