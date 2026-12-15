@@ -1,10 +1,12 @@
 <!-- 바다 엔진 (셰이더, 파도, 동물, 버튼 효과). 화면 내용과 config 뒤에 둘 것 -->
-<script>
+<script nonce="<%= locals.nonce %>">
 const APP=!!document.querySelector('main.app');
 /* 앱 화면: 해안선을 본문 오른쪽 끝 바로 뒤에 둬서 넓은 화면에서도 오른쪽이 비지 않게 */
 function appBase(){ const m=document.querySelector('.app'), r=m?m.getBoundingClientRect().right:cw*.8; return Math.min(cw*(cw<700?.95:.885),r+(cw<700?14:110)); }
 const $=id=>document.getElementById(id);
 const Q=new URLSearchParams(location.search), DEBUG=Q.has('debug');
+/* 움직임 줄이기 설정: 해변은 한 장면으로 멈춰 그리고, 동물과 물결은 움직이지 않음 */
+const RMOTION=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* 해변 셰이더좌표: x = 화면 가로(화면 높이 단위), y = 페이지 위에서부터의 거리(화면 높이 단위)
    s = x - 해안선  (s>0 바다, s<0 모래) */
@@ -100,7 +102,7 @@ void main(){
   vec2 w=vec2(uv.x*uAsp,uScroll+(1.-uv.y));     /* 월드 좌표 */
   float s=w.x-shore(w.y);
   float sbx=(shore(w.y+.01)-shore(w.y-.01))/.02;
-  vec2 sg=vec2(1.,-sbx);                            /* ds/dw */
+  vec2 sg=vec2(1.,-sbx);
 
   /* 파도: 먼바다 너울 -> 부서지는 선 -> 흰 거품 띠 -> 처리오름/되밀림 (3개의 파도가 겹쳐 흐름) */
   const float WT=10.;
@@ -392,7 +394,8 @@ document.addEventListener('pointerleave',()=>{ last=null; drawing=false; });
 let calmX=.5;
 function calcCalm(){ if(APP){ const m=document.querySelector('.app'); calmX=m?(m.getBoundingClientRect().right/ch+.03):3; return; } const r=$('about')?.firstElementChild?.getBoundingClientRect(); calmX=r?(r.right/ch):.5; }
 const hud=$('hud'); let hudT=0, fps=60, frames=0, fpsT=performance.now();
-function hudTick(now){ frames++; if(now-fpsT>500){ fps=frames*1000/(now-fpsT); frames=0; fpsT=now; }
+if(hud) hud.hidden=!DEBUG;   /* 개발용 표시는 ?debug 일 때만 */
+function hudTick(now){ if(!DEBUG) return; frames++; if(now-fpsT>500){ fps=frames*1000/(now-fpsT); frames=0; fpsT=now; }
   if(now-hudT>250){ hudT=now; hud.innerHTML=`<b>WAVE SOLVER</b> ${simOn&&sim?sim.w+'×'+sim.h:'off'}, 2 step/frame<br>${fps.toFixed(0)} fps, render ${W}×${H}`; } }
 
 /* 바다거북 turtles: 해변 곳곳에서 Python turtle 프로그램을 실행 */
@@ -480,7 +483,7 @@ const GLY={A:[[[0,6],[0,2],[2,0],[4,2],[4,6]],[[0,3.6],[4,3.6]]],B:[[[0,3],[0,0]
  I:[[[1,0],[3,0]],[[2,0],[2,6]],[[1,6],[3,6]]],K:[[[0,0],[0,6]],[[4,0],[0,3.6]],[[1.3,2.7],[4,6]]],L:[[[0,0],[0,6],[4,6]]],M:[[[0,6],[0,0],[2,3],[4,0],[4,6]]],N:[[[0,6],[0,0],[4,6],[4,0]]],O:[_O],P:[_P],
  R:[_P,[[2,3],[4,6]]],S:[[[4,1],[3,0],[1,0],[0,1],[0,2],[1,3],[3,3],[4,4],[4,5],[3,6],[1,6],[0,5]]],T:[[[0,0],[4,0]],[[2,0],[2,6]]],U:[[[0,0],[0,5],[1,6],[3,6],[4,5],[4,0]]],W:[[[0,0],[1,6],[2,3],[3,6],[4,0]]],Y:[[[0,0],[2,3],[4,0]],[[2,3],[2,6]]],
  0:[_O,[[3.6,.6],[.4,5.4]]],2:[[[0,1],[1,0],[3,0],[4,1],[4,2],[0,6],[4,6]]],4:[[[3,6],[3,0],[0,4],[4,4]]],6:[[[4,1],[3,0],[1,0],[0,1],[0,5],[1,6],[3,6],[4,5],[4,4],[3,3],[1,3],[0,4]]]};
-const TEXTS=['BADA','BADA','BADA','BADA','BADA','HELLO BADA','GIT PUSH','CODE','2026','RUN'];   /* 대부분 BADA */
+const TEXTS=['BADA','BADA','BADA','BADA','BADA','HELLO BADA','GIT PUSH','CODE','2026','RUN'];
 const STAGE_POOLS={app:['star','spiral','spirograph','koch','sierpinski','hilbert','dragon','plant','tree','maze','wave'],hero:['star','spiral','spirograph','koch','sierpinski'],s1:['maze'],s2:['plant','tree'],s3:['hilbert','dragon'],s4:['wave','walk','spirograph']};
 const turtles=[]; let turtleN=0;
 /* 동물 종류: 거북이(Python turtle), 펭귄(셸), 게(Rust): 실제 마스코트가 아니라 해변 동물로 직접 그린 것 */
@@ -522,10 +525,10 @@ function cardFor(T,name,code,st){ T.card.classList.toggle('mini',cw<700); T.card
   T.preEl=T.card.querySelector('pre'); T.stEl=T.card.querySelector('.st'); T.lastLine=-1; }
 /* 다음에 할 일: 그림, 글씨, 바다 수영, 휴식 */
 const CODE={
-  stroll:{turtle:['stroll.py',['import random','for _ in range(N):','    t.goto(random_spot())   # 발자국이 남아요','    t.look_around()']],
+  stroll:{turtle:['stroll.py',['import random','for _ in range(N):','    t.goto(random_spot())   # 발자국이 남습니다','    t.look_around()']],
           penguin:['waddle.sh',['#!/bin/bash','for spot in $(shuf -n N beach.txt); do','  waddle --to "$spot"','  look --around; done']],
           crab:['main.rs',['fn main() {','    for spot in beach.spots().take(N) {','        crab.scuttle_sideways(spot);','        crab.look_around(); } }']]},
-  swim:{turtle:['swim.py',['while not t.in_sea():','    t.forward(step)','t.swim(seconds=8)   # 물결이 생겨요','t.goto(home)']],
+  swim:{turtle:['swim.py',['while not t.in_sea():','    t.forward(step)','t.swim(seconds=8)   # 물결이 생깁니다','t.goto(home)']],
         penguin:['slide.sh',['#!/bin/bash','sudo slide --belly --into sea','swim --fast --for 8s','waddle home']]},
   rest:{turtle:['rest.py',['import time','time.sleep(4)   # zzz','t.stretch()']],
         penguin:['uptime.sh',['$ uptime','  up 42 days, load average: 0.01','$ preen --feathers']],
@@ -719,16 +722,80 @@ function turtlesStep(dt){ if(!trail) return; fadeMarks(); const sy=scrollY/ch, v
   turtles.forEach(T=>{ if(T.card.classList.contains('on')!==T.vis) T.card.classList.toggle('on',T.vis); });   /* 한 번만 바꿔서 깜빡임 없이 */
 }
 
+/* 물고기: 물속(물가 오른쪽)에서 떼 지어 헤엄침. 위에서 본 그림자 모양이라 깊을수록 진하고, 물가 가까이 오면 흐려짐.
+   마우스가 다가오거나 물을 건드리면 흩어졌다가 다시 모임. 좌표는 화면 기준(px) */
+const FISH=(()=>{ if(!ok) return null;
+  const RMf=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const c=document.createElement('canvas'); c.id='fish'; c.setAttribute('aria-hidden','true');
+  Object.assign(c.style,{position:'fixed',left:'0',top:'0',width:'100vw',height:'100vh',pointerEvents:'none',zIndex:'0'});
+  $('beach').after(c); const g=c.getContext('2d'); let dpr=1, list=[], ptr=null, scare=[];
+  function size(){ dpr=Math.min(devicePixelRatio||1,2); c.width=innerWidth*dpr; c.height=innerHeight*dpr; } size(); addEventListener('resize',size);
+  const R=(a,b)=>a+Math.random()*(b-a);
+  const shoreX=y=>shoreAt(scrollY/ch+y/ch)*ch;                       /* 화면 y 에서 물가 x(px) */
+  function water(y){ const a=shoreX(y)+60, b=cw-10; return b-a>50?[a,b]:null; }
+  function spawn(){ list=[]; const span=water(innerHeight*.5); if(!span) return;
+    const room=(span[1]-span[0])*innerHeight, n=Math.max(4,Math.min(RMf?6:18,Math.round(room/26000)));
+    const schools=Math.max(1,Math.round(n/7));
+    for(let s=0;s<schools;s++){ const cy=R(.2,.8)*innerHeight, w=water(cy)||span, cx=R(w[0],w[1]), k=s===0&&n>9?2:0;
+      for(let i=0;i<Math.ceil(n/schools);i++){ const big=i<k; const a=R(0,6.28);
+        list.push({x:cx+R(-30,30),y:cy+R(-30,30),vx:Math.cos(a)*20,vy:Math.sin(a)*20,len:big?R(22,28):R(11,16),sc:s,big,ph:R(0,6.28),hue:big?0:R(-.15,.15),boost:0}); } } }
+  addEventListener('pointermove',e=>{ ptr={x:e.clientX,y:e.clientY,t:performance.now()}; },{passive:true});
+  addEventListener('pointerdown',e=>{ if(e.clientX>shoreX(e.clientY)) scare.push({x:e.clientX,y:e.clientY,t:0}); },{passive:true});
+  let lastScroll=scrollY;
+  function step(dt){ if(!list.length){ if(water(innerHeight*.5)) spawn(); else { g.clearRect(0,0,c.width,c.height); return; } }
+    const dy=scrollY-lastScroll; lastScroll=scrollY;
+    const now=performance.now(), P=ptr&&now-ptr.t<1500?ptr:null; scare=scare.filter(q=>(q.t+=dt)<.6);
+    for(const f of list){
+      f.y-=dy*.15;                                                    /* 스크롤하면 살짝 따라 밀림 (물 깊이감) */
+      let ax=0, ay=0, nb=0, cxs=0, cys=0, vxs=0, vys=0;
+      for(const o of list){ if(o===f) continue; const dx=o.x-f.x, dy2=o.y-f.y, d=Math.hypot(dx,dy2);
+        if(d<f.len*1.6+o.len*.6){ ax-=dx/(d+.1)*60; ay-=dy2/(d+.1)*60; }   /* 부딪히지 않게 */
+        if(o.sc===f.sc&&d<120){ nb++; cxs+=o.x; cys+=o.y; vxs+=o.vx; vys+=o.vy; } }
+      if(nb){ ax+=(cxs/nb-f.x)*.35+(vxs/nb-f.vx)*.8; ay+=(cys/nb-f.y)*.35+(vys/nb-f.vy)*.8; }
+      f.ph+=dt*(1.5+f.boost*3); ax+=Math.cos(f.ph*.37+f.sc)*14; ay+=Math.sin(f.ph*.29+f.len)*14;   /* 느긋하게 방향을 바꿈 */
+      const w=water(f.y)||[cw-60,cw];
+      if(f.x<w[0]+30) ax+=(w[0]+30-f.x)*3.2; if(f.x>w[1]-20) ax-=(f.x-w[1]+20)*3.2;            /* 얕은 물, 화면 끝 피하기 */
+      if(f.y<20) ay+=(20-f.y)*2.5; if(f.y>innerHeight-20) ay-=(f.y-innerHeight+20)*2.5;
+      const flee=(x,y,r,k)=>{ const dx=f.x-x, dy3=f.y-y, d=Math.hypot(dx,dy3); if(d<r){ const s2=(1-d/r)*k; ax+=dx/(d+.1)*s2; ay+=dy3/(d+.1)*s2; f.boost=Math.min(1,f.boost+s2/900); } };
+      if(P) flee(P.x,P.y,f.big?90:120,1400);
+      for(const q of scare) flee(q.x,q.y,170,2600);
+      f.boost=Math.max(0,f.boost-dt*.7);
+      f.vx+=ax*dt; f.vy+=ay*dt;
+      const sp=Math.hypot(f.vx,f.vy), max=(f.big?34:44)*(1+f.boost*2.6), min=f.big?10:14;
+      if(sp>max){ f.vx*=max/sp; f.vy*=max/sp; } else if(sp<min){ f.vx*=min/(sp+.01); f.vy*=min/(sp+.01); }
+      f.x+=f.vx*dt; f.y+=f.vy*dt;
+      if(f.y<-80||f.y>innerHeight+80){ f.y=f.y<0?innerHeight+40:-40; const ww=water(f.y); if(ww) f.x=R(ww[0],ww[1]); }
+      if(f.boost>.55&&simOn&&Math.random()<dt*6) drops.push([f.x/cw,1-f.y/ch,.012,.006]);   /* 놀라서 튀면 잔물결 */
+    }
+    g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,innerWidth,innerHeight);
+    for(const f of list){ const depth=Math.min(1,Math.max(0,(f.x-shoreX(f.y)-45)/110)); if(depth<=0) continue;
+      const a=Math.atan2(f.vy,f.vx), L=f.len, sw=Math.sin(f.ph*(6+f.boost*8))*(.28+f.boost*.2);
+      g.save(); g.translate(f.x,f.y); g.rotate(a); g.globalAlpha=depth*(f.big?.42:.36)*fade;
+      g.fillStyle=f.big?'#123c44':`hsl(${190+f.hue*40},45%,${16+f.hue*10}%)`;
+      g.beginPath(); g.moveTo(L*.55,0);                                                /* 몸: 머리 쪽이 둥글고 꼬리로 가늘어짐 */
+      g.bezierCurveTo(L*.45,-L*.2,-L*.05,-L*.22,-L*.38,Math.sin(sw)*L*.08-L*.04);
+      g.lineTo(-L*.38,Math.sin(sw)*L*.08+L*.04);
+      g.bezierCurveTo(-L*.05,L*.22,L*.45,L*.2,L*.55,0); g.fill();
+      g.translate(-L*.36,Math.sin(sw)*L*.08); g.rotate(sw*.9);                           /* 꼬리 */
+      g.beginPath(); g.moveTo(0,0); g.lineTo(-L*.3,-L*.17); g.quadraticCurveTo(-L*.22,0,-L*.3,L*.17); g.closePath(); g.fill();
+      if(f.big){ g.globalAlpha*=.8; g.rotate(-sw*.9); g.translate(L*.5,0); g.beginPath(); g.ellipse(0,-L*.17,L*.12,L*.04,-.5,0,6.28); g.ellipse(0,L*.17,L*.12,L*.04,.5,0,6.28); g.fill(); }  /* 가슴지느러미 */
+      g.restore(); }
+    g.globalAlpha=1; }
+  addEventListener('resize',()=>{ list=[]; });
+  return {step};
+})();
+
 /* 루프 */
 let T=0, lastT=performance.now(), fade=0, visible=true, introDone=APP, prevScroll=scrollY, ftAvg=16;
 document.addEventListener('visibilitychange',()=>{ visible=!document.hidden; lastT=performance.now(); });
 function loop(now){
   requestAnimationFrame(loop);
   const dt=Math.min((now-lastT)/1000,DEBUG?.4:.05); lastT=now; if(!visible||!ok) return;
-  T+=dt; tideT=T; if(introDone) fade=Math.min(1,fade+dt*.8);
+  const dm=RMOTION?0:dt;   /* 움직임 줄이기: 시간을 멈춘 한 장면 */
+  T+=dm; tideT=T; if(introDone) fade=RMOTION?1:Math.min(1,fade+dt*.8);
   adapt(now);
-  if(simOn&&sim){ shift+=(scrollY-prevScroll)/ch; prevScroll=scrollY; drops.splice(0,Math.max(0,drops.length-8)); while(drops.length) simPass(drops.shift());   /* 한 프레임에 물방울 최대 8개 */ simPass(); simPass(); } else { drops.length=0; prevScroll=scrollY; }
-  turtlesStep(dt);
+  if(simOn&&sim&&!RMOTION){ shift+=(scrollY-prevScroll)/ch; prevScroll=scrollY; drops.splice(0,Math.max(0,drops.length-8)); while(drops.length) simPass(drops.shift());   /* 한 프레임에 물방울 최대 8개 */ simPass(); simPass(); } else { drops.length=0; prevScroll=scrollY; }
+  turtlesStep(dm); if(FISH) FISH.step(dm);
   if(trailDirty){ gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,trailTex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
     if(trailFull||!dirtyR){ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,trail); trailFull=false; }
     else { const x0=Math.max(0,dirtyR[0]), y0=Math.max(0,dirtyR[1]), x1=Math.min(trail.width,dirtyR[2]), y1=Math.min(trail.height,dirtyR[3]);
@@ -762,7 +829,8 @@ function onResize(){ const touch=matchMedia('(pointer:coarse)').matches;
   rzW=innerWidth; rzH=innerHeight; resize(); }
 if(ok){ rzW=innerWidth; rzH=innerHeight; resize(); addEventListener('resize',onResize); requestAnimationFrame(loop); }
 
-/* FX: 버튼 알갱이, 축하 효과FX.gather(el)  누르는 동안 모래 알갱이가 버튼으로 모여듦
+/* FX: 버튼 알갱이, 축하 효과
+   FX.gather(el)  누르는 동안 모래 알갱이가 버튼으로 모여듦
    FX.burst(x,y)  작은 터짐, FX.fanfare(x,y) 큰 축하 (모래, 물거품, 반짝이) */
 const FX=(()=>{ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const c=document.createElement('canvas'); c.id='fx'; c.setAttribute('aria-hidden','true');
@@ -795,14 +863,14 @@ const FX=(()=>{ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
     for(let i=0;i<16;i++){ const a=R(0,6.283), d=R(.6,1)*Math.max(r.width,r.height)*.75+30; add({kind:'conv',x0:cx+Math.cos(a)*d,y0:cy+Math.sin(a)*d,tx:cx+R(-r.width/2.4,r.width/2.4),ty:cy+R(-r.height/3,r.height/3),t:0,life:R(.35,.6),s:R(2,3.4),col:pk(SAND)}); } }
   /* 모든 버튼: 누르면 알갱이가 맺히고, 떼면 터짐 */
   const SEL='.btn,.nav-r .ap,.seg button,.ph button,#pgAdd,.score button';
-  addEventListener('pointerdown',e=>{ const b=e.target.closest&&e.target.closest(SEL); if(b&&!b.disabled) gather(b); },{passive:true});
-  addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest(SEL); if(!b||b.disabled) return; const big=b.classList.contains('solid')||b.classList.contains('ap');
+  /* 매일 쓰는 화면(부원, 지원 현황, 관리)에서는 끔. 축하 효과(출석, 지원 완료)는 그대로 */
+  if(!APP) addEventListener('pointerdown',e=>{ const b=e.target.closest&&e.target.closest(SEL); if(b&&!b.disabled) gather(b); },{passive:true});
+  if(!APP) addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest(SEL); if(!b||b.disabled) return; const big=b.classList.contains('solid')||b.classList.contains('ap');
     burst(e.clientX||b.getBoundingClientRect().left+b.offsetWidth/2,e.clientY||b.getBoundingClientRect().top+b.offsetHeight/2,big?18:9,big?300:200); },{passive:true});
   const at=el=>{ const r=el.getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2]; };
   return {burst,fanfare,gather,at,celebrate:(el,s)=>{ const [x,y]=at(el); fanfare(x,y,s||1); }};
 })();
 
-/* 로고 */
 if(CONFIG.logo&&$('logoImg')){ const im=$('logoImg'); im.onload=()=>{ im.hidden=false; const ph=$('logoPh'); if(ph) ph.hidden=true; }; im.src=CONFIG.logo; }
 
 function relayout(){ if(!ok) return; calcCalm(); turtlesLayout(); }

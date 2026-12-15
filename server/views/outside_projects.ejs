@@ -15,7 +15,7 @@
   <%- include('partials/outside/bottom.html') %>
   <%# 서버 데이터: res.render(뷰, { user, data }) 로 넘긴 값 (api/index.js 의 page()) %>
   <% if (locals.user) { %>
-  <script>
+  <script nonce="<%= locals.nonce %>">
     window.BADA_USER = <%- JSON.stringify(locals.user).replace(/</g, '\\u003c') %>;
     window.BADA_DATA = <%- JSON.stringify(locals.data || null).replace(/</g, '\\u003c') %>;
   </script>

@@ -1,6 +1,7 @@
-<script>
-/* CONFIG: 로그인한 외부 사용자 화면 (outside)지원자, 교내 학생, 선생님/외부 협력자가 함께 씁니다. USER.type 으로 보이는 메뉴가 달라져요.
-   서버(EJS)가 window.BADA_USER, window.BADA_DATA 를 넣어 줍니다. 데이터가 없으면 '비어 있어요' 문구가 보여요. */
+<script nonce="<%= locals.nonce %>">
+/* CONFIG: 로그인한 외부 사용자 화면 (outside)
+   지원자, 교내 학생, 선생님/외부 협력자가 함께 씁니다. USER.type 으로 보이는 메뉴가 달라집니다.
+   서버(EJS)가 window.BADA_USER, window.BADA_DATA 를 넣어 줍니다. 데이터가 없으면 '비어 있습니다' 문구가 보입니다. */
 const CONFIG={
   api:"/api/outside",
   routes:{home:"/",logout:"/logout",apply:"/apply",inside:"/inside"},

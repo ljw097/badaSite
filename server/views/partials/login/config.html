@@ -1,5 +1,6 @@
-<script>
-/* CONFIG: 로그인 (로그인 전)기본은 일반 폼 전송(POST action, application/x-www-form-urlencoded): 서버가 세션을 만들고 리다이렉트하면 됩니다.
+<script nonce="<%= locals.nonce %>">
+/* CONFIG: 로그인 (로그인 전)
+   기본은 일반 폼 전송(POST action, application/x-www-form-urlencoded): 서버가 세션을 만들고 리다이렉트하면 됩니다.
    실패하면 /login?error=1 처럼 돌려보내면 화면에 오류 문구가 뜹니다. (error=locked 면 잠김 문구)
    ajax:true 로 바꾸면 JSON으로 보내고 {ok:true, redirect:"/"} 또는 {ok:false, message:"..."} 응답을 받습니다. */
 const CONFIG={
@@ -9,7 +10,7 @@ const CONFIG={
   login:{
     action:"/login",            // 폼을 보낼 주소
     ajax:false,                 // true 면 fetch(JSON)
-    idLabel:"아이디",            // 예: "학번 또는 이메일"
+    idLabel:"아이디",
     idPlaceholder:"학번 또는 이메일",
     signup:"/signup",           // 계정 만들기 주소. 비우면 링크 숨김
     help:"계정이 없거나 비밀번호를 잊었다면 운영진에게 문의하세요."

@@ -1,6 +1,7 @@
-<script>
-/* CONFIG: 부원 전용 화면 (inside)서버(EJS)가 로그인한 부원 정보를 window.BADA_USER, DB 데이터를 window.BADA_DATA 로 넣어 줍니다.
-   데이터가 없으면 각 칸에 '비어 있어요' 문구가 보여요. */
+<script nonce="<%= locals.nonce %>">
+/* CONFIG: 부원 전용 화면 (inside)
+   서버(EJS)가 로그인한 부원 정보를 window.BADA_USER, DB 데이터를 window.BADA_DATA 로 넣어 줍니다.
+   데이터가 없으면 각 칸에 '비어 있습니다' 문구가 보입니다. */
 const CONFIG={
   api:"/api/inside",
   routes:{home:"/",logout:"/logout",outside:"/outside"},

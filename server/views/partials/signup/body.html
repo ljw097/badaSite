@@ -1,16 +1,16 @@
 <main class="app">
   <div class="top">
-    <div class="hello"><p class="d"><span id="hdate"></span><span class="sep"></span>계정 만들기</p><h1>바다에 발 담그기.</h1><p>지원자와 교내 학생은 여기서 직접 계정을 만들 수 있어요.</p></div>
+    <div class="hello"><p class="d"><span id="hdate"></span><span class="sep"></span>계정 만들기</p><h1>계정 만들기</h1><p>지원자와 교내 학생은 여기서 직접 계정을 만들 수 있습니다.</p></div>
     <div class="stage" data-pool="app" aria-hidden="true"></div>
   </div>
   <div class="grid lg-grid">
     <section class="panel c5 lg-panel" id="panel">
       <form id="suForm" novalidate autocomplete="on">
-        <div class="ph"><span>$ useradd bada</span></div>
+        <div class="ph"><span>계정 만들기</span></div>
         <fieldset class="su-type" style="border:0;padding:0">
-          <legend class="sr" style="position:absolute;left:-9999px">어떤 분인가요?</legend>
-          <label><input type="radio" name="type" value="applicant" checked><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>지원자</b><small>BADA에 지원했거나 지원할 거예요</small></label>
-          <label><input type="radio" name="type" value="student"><b><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>교내 학생</b><small>행사와 오픈 스터디에 참여하고 싶어요</small></label>
+          <legend class="sr" style="position:absolute;left:-9999px">가입 유형</legend>
+          <label><input type="radio" name="type" value="applicant" checked><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>지원자</b><small>BADA에 지원했거나 지원할 예정입니다</small></label>
+          <label><input type="radio" name="type" value="student"><b><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>교내 학생</b><small>행사와 오픈 스터디에 참여하고 싶습니다</small></label>
         </fieldset>
         <div class="su-row">
           <label class="f" data-f="id"><span>학번</span><input class="in" id="suId" name="id" inputmode="numeric" maxlength="5" autocomplete="username" placeholder="10312" required><span class="msg"></span></label>
@@ -28,9 +28,9 @@
       </form>
     </section>
     <aside class="panel c4 lg-side">
-      <div class="ph"><span>ALREADY</span></div>
-      <h3>이미 계정이 있다면</h3>
-      <p>만든 계정으로 로그인하세요. 선생님과 부원 계정은 운영진이 만들어 드려요.</p>
+      <div class="ph"></div>
+      <h2>이미 계정이 있다면</h2>
+      <p>만든 계정으로 로그인하세요. 선생님과 부원 계정은 운영진이 만들어 드립니다.</p>
       <div class="acts2"><a class="btn sm solid" href="/login" data-r="login">로그인</a><a class="btn sm line" href="/apply" data-r="apply">지원서 쓰기</a></div>
     </aside>
   </div>

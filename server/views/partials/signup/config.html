@@ -1,4 +1,4 @@
-<script>
+<script nonce="<%= locals.nonce %>">
 /* CONFIG: 계정 만들기 (로그인 전)
    POST /signup (JSON) 응답 {ok:true, redirect:"/"} 또는 {ok:false, field:"id", message:"..."}
    성공하면 서버가 바로 로그인시켜 줍니다. */
@@ -8,8 +8,8 @@ const CONFIG={
   paths:{home:"/", about:"/about", tracks:"/tracks", projects:"/projects", year:"/year", join:"/join"},
   signup:{
     action:"/signup",
-    help:"지원서를 낸 뒤라면 지원서에 적은 학번과 이메일로 만들어야 지원 현황이 연결돼요.",
-    terms:"수집 항목: 학번, 이름, 이메일\n이용 목적: BADA 사이트 로그인과 지원, 행사 안내\n보유 기간: 탈퇴하거나 졸업할 때까지"
+    help:"지원서를 낸 뒤라면 지원서에 적은 학번과 이메일로 만들어야 지원 현황이 연결됩니다.",
+    terms:"수집 항목: 학번, 이름, 이메일\n이용 목적: BADA 사이트 로그인과 지원, 행사 안내\n보유 기간: 탈퇴하거나 졸업할 때까지\n자동 수집: 접속 IP, 브라우저 정보, 브라우저 특징을 해시한 값(fp). 부정 가입, 중복 지원, 비정상 접속을 막는 데만 쓰고 30일 뒤 접속 기록을 지웁니다."
   }
 };
 

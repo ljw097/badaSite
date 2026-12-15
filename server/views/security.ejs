@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <%# GET /security: 운영진만. 접속 기록, 경고, 차단, 브라우저 %>
+  <%- include('partials/common/head.html') %>
+  <%- include('partials/inside/head.html') %>
+  <%- include('partials/common/style.html') %>
+  <%- include('partials/common/app-style.html') %>
+  <%- include('partials/security/style.html') %>
+  <meta name="robots" content="noindex,nofollow">
+</head>
+<body>
+  <%- include('partials/common/sea.html') %>
+  <%- include('partials/inside/nav.html') %>
+  <%- include('partials/security/body.html') %>
+  <%- include('partials/inside/bottom.html') %>
+  <script nonce="<%= locals.nonce %>">
+    window.BADA_USER = <%- JSON.stringify(locals.user).replace(/</g, '\\u003c') %>;
+  </script>
+  <%- include('partials/inside/config.html') %>
+  <%- include('partials/common/sea-script.html') %>
+  <%- include('partials/common/app-core.html') %>
+  <%- include('partials/security/script.html') %>
+</body>
+</html>

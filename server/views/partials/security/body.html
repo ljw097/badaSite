@@ -1,0 +1,39 @@
+<main class="app">
+  <div class="top sec-top">
+    <div class="hello"><p class="d"><span id="hdate"></span><span class="sep"></span><span>운영진 전용</span></p><h1>접속 기록과 차단</h1>
+      <p>사이트에 들어온 요청, 자동으로 걸러낸 행동, 막아 둔 IP와 브라우저를 봅니다. 30일이 지난 기록은 지워집니다.</p></div>
+  </div>
+  <section class="view on" data-view="security">
+    <div class="vh"><div class="seg" id="secTab" role="tablist"><button class="on" data-t="sum">한눈에</button><button data-t="logs">접속 기록</button><button data-t="events">경고</button><button data-t="blocks">차단</button><button data-t="fps">브라우저</button></div>
+      <div class="seg" id="secHours" aria-label="기간"><button data-h="1">1시간</button><button class="on" data-h="24">24시간</button><button data-h="168">7일</button></div></div>
+
+    <div class="secp" data-t="sum">
+      <div class="stat-row" id="secStats"></div>
+      <div class="grid">
+        <div class="panel c12"><div class="ph"><span>요청 흐름</span><span class="lgd"><i class="ok"></i>정상 <i class="bad"></i>오류, 경고</span></div><div class="bars" id="secBars"></div></div>
+        <div class="panel c7"><div class="ph"><span>많이 들어온 IP</span><span>경고 많은 순</span></div><div class="scroll-x"><table class="t" id="secIps"></table></div></div>
+        <div class="panel c5"><div class="ph"><span>많이 열린 주소</span></div><div class="scroll-x"><table class="t" id="secPaths"></table></div></div>
+        <div class="panel c12"><div class="ph"><span>경고 종류</span><a href="#" data-go="events">전체 보기</a></div><div class="kinds" id="secKinds"></div></div>
+      </div>
+    </div>
+
+    <div class="secp" data-t="logs" hidden><div class="panel">
+      <form class="lf" id="logForm" autocomplete="off">
+        <input class="in" name="ip" placeholder="IP" maxlength="45"><input class="in" name="uid" placeholder="아이디" maxlength="32">
+        <input class="in" name="path" placeholder="주소" maxlength="100"><input class="in mono" name="fp" placeholder="fp 앞자리" maxlength="64">
+        <select class="in" name="status"><option value="">모든 응답</option><option value="2xx">2xx 정상</option><option value="3xx">3xx 이동</option><option value="4xx">4xx 거절</option><option value="5xx">5xx 서버 오류</option></select>
+        <select class="in" name="flag"><option value="">경고 상관없이</option><option value="any">경고 붙은 것만</option></select>
+        <button class="btn sm solid" type="submit">찾기</button><button class="btn sm ghost" type="reset">지우기</button>
+      </form>
+      <div class="scroll-x"><table class="t lt" id="logTbl"></table></div>
+      <div class="more"><button class="btn sm line" id="logMore" hidden>더 보기</button></div>
+    </div></div>
+
+    <div class="secp" data-t="events" hidden><div class="panel"><div class="ph"><span id="evSum"></span><div class="seg" id="evKind"></div></div><div class="scroll-x"><table class="t" id="evTbl"></table></div></div></div>
+
+    <div class="secp" data-t="blocks" hidden><div class="panel"><div class="ph"><span id="blSum"></span><button type="button" id="blAdd">직접 차단</button></div><div class="scroll-x"><table class="t" id="blTbl"></table></div></div></div>
+
+    <div class="secp" data-t="fps" hidden><div class="panel"><div class="ph"><span>브라우저 지문</span><span>한 브라우저에서 여러 계정을 쓰면 위로 올라옵니다</span></div>
+      <p class="note">fp 는 화면 크기, 시간대, 그래픽 같은 브라우저 특징을 해시한 값입니다. 원래 값은 저장하지 않습니다.</p>
+      <div class="scroll-x"><table class="t" id="fpTbl"></table></div></div></div>
+  </section>

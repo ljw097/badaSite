@@ -11,17 +11,17 @@ CREATE TABLE IF NOT EXISTS users (
     role       ENUM('admin','member','applicant','student','teacher') NOT NULL DEFAULT 'applicant',
     position   VARCHAR(20),                         -- 부원 목록에 보일 직책, 예: '트랙장' (비우면 admin=운영진, member=부원)
     gen        VARCHAR(10),                         -- 부원 기수, 예: '3기'
-    track      VARCHAR(20),                         -- 부원 트랙: Web | Algorithm | AI | Systems
+    track      VARCHAR(20),                         -- 부원 트랙: tracks.name
     grade      VARCHAR(30),                         -- 비부원 표시, 예: '1학년 3반', '정보 교사'
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
 /* 화면 설정값 (JSON). 운영진이 DB에서 바꿈
-   tracks         {"Web":{"weeks":8,"now":5}, ...}
    formation      {"title":"겨울 해커톤 팀 편성","due":"2026-12-24","min":3,"max":4,"open":true,"desc":"..."}
    interviewPlace "정보실 2 앞"
    interviewNote  "5분 전에 와서 기다려 주세요."
-   applySteps     {"review":"2026-03-20","interview":"2026-03-27","result":"2026-04-03"} */
+   applySteps     {"review":"2026-03-20","interview":"2026-03-27","result":"2026-04-03"}
+   applySlots     [{"day":["3/27","3/28"],"times":["16:00","17:00"]}]  지원서의 면접 가능 시간. 없으면 '서류 검토 후 따로 안내' */
 CREATE TABLE IF NOT EXISTS settings (
     k VARCHAR(50) PRIMARY KEY,
     v JSON NOT NULL
@@ -161,7 +161,8 @@ CREATE TABLE IF NOT EXISTS team_invites (
     team_id    VARCHAR(40) NOT NULL,
     name       VARCHAR(50) NOT NULL,              -- 초대받은 사람 이름
     invited_by VARCHAR(32) NOT NULL,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY (team_id, name)                    -- 같은 사람을 두 번 초대하지 않게 (기존 DB 는 api/inside.js 가 확인)
 );
 
 /* 비부원: 프로젝트, Q&A, 활동 기록 */
@@ -193,4 +194,84 @@ CREATE TABLE IF NOT EXISTS activity_log (            -- 선생님 활동 보고�
     date   DATE NOT NULL,
     title  VARCHAR(200) NOT NULL,
     `desc` TEXT
+);
+
+/* 트랙. 운영진 화면에서 추가, 수정, 순서 변경 (tools/tracks.js) */
+CREATE TABLE IF NOT EXISTS tracks (
+    id         VARCHAR(20)  PRIMARY KEY,               -- 지원서에 저장되는 값. 만든 뒤 고정
+    name       VARCHAR(20)  NOT NULL UNIQUE,           -- 부원, 과제에 쓰는 짧은 이름
+    title      VARCHAR(40)  NOT NULL,                  -- 트랙 페이지, 지원서에 보이는 이름
+    sym        VARCHAR(10)  NOT NULL DEFAULT '',
+    summary    VARCHAR(100) NOT NULL DEFAULT '',       -- 지원서의 한 줄 소개
+    descr      TEXT,                                   -- 트랙 페이지 설명
+    stack      VARCHAR(100) NOT NULL DEFAULT '',
+    weeks      TINYINT UNSIGNED NOT NULL DEFAULT 0,    -- 이번 과정 전체 주차 (0 이면 진도 표시 없음)
+    cur_week   TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    recruiting TINYINT(1)   NOT NULL DEFAULT 1,        -- 지원서에서 고를 수 있는지
+    sort       INT          NOT NULL DEFAULT 0
+);
+
+-- 기본 트랙은 처음 한 번만 (운영진이 지운 트랙이 배포 때 되살아나지 않게 settings 에 표시)
+INSERT INTO tracks (id, name, title, sym, summary, descr, stack, sort)
+SELECT * FROM (
+    SELECT 'web' AS id, 'Web' AS name, 'Web & App' AS title, '</>' AS sym, '서비스를 만들고 배포까지' AS summary,
+           'HTML, CSS, JS부터 서버, 데이터베이스, 배포까지. 한 학기에 서비스 하나를 완성합니다.' AS descr, 'TypeScript, React, Node.js' AS stack, 1 AS sort
+    UNION ALL SELECT 'algo', 'Algorithm', 'Algorithm', 'O(n)', '자료구조, 알고리즘, 대회',
+           '자료구조와 알고리즘을 체계적으로. 주간 문제 풀이와 리뷰로 대회를 준비합니다.', 'C++, Python, BOJ', 2
+    UNION ALL SELECT 'ai', 'AI', 'AI & Data', '∇f', '데이터 분석과 모델 학습',
+           '데이터 분석에서 모델 학습, 서빙까지. 수식은 코드로 확인하고 결과는 데모로 보여줍니다.', 'PyTorch, NumPy, Pandas', 3
+    UNION ALL SELECT 'sys', 'Systems', 'Systems', '$_', '리눅스, 네트워크, 보안',
+           '리눅스, 네트워크, 컴퓨터 구조, 보안. 화면 아래에서 일어나는 일을 파고듭니다.', 'Linux, C, CTF', 4
+) d WHERE NOT EXISTS (SELECT 1 FROM settings WHERE k = 'tracks_seeded');
+INSERT IGNORE INTO settings (k, v) VALUES ('tracks_seeded', 'true');
+
+/* 보안 (tools/security.js, /security 화면) */
+CREATE TABLE IF NOT EXISTS access_log (              -- 모든 요청. 30일 보관
+    id     BIGINT AUTO_INCREMENT PRIMARY KEY,
+    at     DATETIME(3) NOT NULL,
+    ip     VARCHAR(45) NOT NULL,
+    method VARCHAR(8)  NOT NULL,
+    path   VARCHAR(300) NOT NULL,
+    status SMALLINT NOT NULL,
+    ms     INT NOT NULL,
+    uid    VARCHAR(32) NULL,
+    fp     CHAR(64) NULL,
+    ua     VARCHAR(200),
+    ref    VARCHAR(200),
+    flag   VARCHAR(20) NULL,                         -- scan, blocked, nochallenge, csrf ...
+    INDEX (at), INDEX (ip, at), INDEX (uid, at), INDEX (fp, at), INDEX (flag, at)
+);
+
+CREATE TABLE IF NOT EXISTS sec_events (              -- 경고: 스캔, 로그인 실패, 중복 가입 ... 90일 보관
+    id     BIGINT AUTO_INCREMENT PRIMARY KEY,
+    at     DATETIME DEFAULT CURRENT_TIMESTAMP,
+    kind   VARCHAR(20) NOT NULL,
+    ip     VARCHAR(45),
+    fp     CHAR(64),
+    uid    VARCHAR(32),
+    path   VARCHAR(200),
+    detail VARCHAR(300),
+    INDEX (at), INDEX (kind, at)
+);
+
+CREATE TABLE IF NOT EXISTS sec_blocks (              -- 차단 목록. until 이 NULL 이면 직접 풀 때까지
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    kind       ENUM('ip','fp') NOT NULL,
+    value      VARCHAR(64) NOT NULL,
+    reason     VARCHAR(200),
+    until      DATETIME NULL,
+    created_by VARCHAR(32) NULL,                     -- NULL 이면 자동 차단
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX (kind, value)
+);
+
+CREATE TABLE IF NOT EXISTS fingerprints (            -- 브라우저 확인을 통과한 브라우저 (특징 해시만, 원본은 저장 안 함)
+    fp         CHAR(64) PRIMARY KEY,
+    first_seen DATETIME DEFAULT CURRENT_TIMESTAMP,
+    last_seen  DATETIME DEFAULT CURRENT_TIMESTAMP,
+    hits       INT NOT NULL DEFAULT 0,
+    last_ip    VARCHAR(45),
+    ua         VARCHAR(200),
+    info       VARCHAR(500),                         -- 화면 크기, 시간대, 언어 같은 요약
+    uids       JSON NULL                             -- 이 브라우저로 로그인, 가입한 계정들
 );

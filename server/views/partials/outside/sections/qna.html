@@ -1,15 +1,15 @@
   <section class="view" data-view="qna">
-    <div class="vh"><div><h2>궁금한 건 물어보세요</h2></div></div>
+    <div class="vh"><div><h2>질문과 답변</h2></div></div>
     <div class="grid">
-      <div class="panel c5" style="align-self:start"><div class="ph"><span>ASK</span></div><form id="askForm" class="ask" novalidate>
+      <div class="panel c5" style="align-self:start"><div class="ph"><span>질문하기</span></div><form id="askForm" class="ask" novalidate>
         <div class="askbox" id="askBox">
           <textarea id="askQ" rows="3" maxlength="500" aria-label="질문" spellcheck="false"></textarea>
           <span class="askph" id="askPh" aria-hidden="true"></span>
           <div class="askfoot"><span class="ring" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><circle class="v" id="askRing" cx="10" cy="10" r="8"/></svg></span><span class="cnt" id="askCnt">0 / 500</span></div>
         </div>
-        <label class="cbx"><input type="checkbox" id="askAnon" checked><span class="box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l3 3 6-6.8"/></svg></span><span class="lb">이름 숨기고 올리기</span><span class="sw" id="anonHint"><span class="on">익명으로 올라가요</span><span class="off">이름이 함께 보여요</span></span></label>
+        <label class="cbx"><input type="checkbox" id="askAnon" checked><span class="box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l3 3 6-6.8"/></svg></span><span class="lb">이름 숨기고 올리기</span><span class="sw" id="anonHint"><span class="on">익명으로 올라갑니다</span><span class="off">이름이 함께 보입니다</span></span></label>
         <div class="askact"><span class="meta">Ctrl + Enter로 올리기</span><button class="btn sm solid" type="submit" id="askBtn" disabled>질문 올리기</button></div>
       </form></div>
-      <div class="panel c7"><div class="ph"><span id="qnaSum">ANSWERED</span><div class="seg" id="qFilter"><button class="on" data-f="all">전체</button><button data-f="mine">내 질문</button></div></div><div class="rows" id="qnaList"></div></div>
+      <div class="panel c7"><div class="ph"><span id="qnaSum">질문과 답</span><div class="seg" id="qFilter"><button class="on" data-f="all">전체</button><button data-f="mine">내 질문</button></div></div><div class="rows" id="qnaList"></div></div>
     </div>
   </section>

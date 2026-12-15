@@ -11,7 +11,7 @@
   <%- include('partials/common/nav-guest.html') %>
   <%- include('partials/index/sections/projects.html') %>
   <%- include('partials/index/footer.html') %>
-  <script>window.BADA_DATA = <%- JSON.stringify(locals.data || null).replace(/</g, '\\u003c') %>;</script>
+  <script nonce="<%= locals.nonce %>">window.BADA_DATA = <%- JSON.stringify(locals.data || null).replace(/</g, '\\u003c') %>;</script>
   <%- include('partials/index/config.html') %>
   <%- include('partials/common/sea-script.html') %>
   <%- include('partials/index/script.html') %>

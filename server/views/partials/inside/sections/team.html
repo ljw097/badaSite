@@ -1,13 +1,11 @@
   <section class="view" data-view="team">
     <div id="tmEmpty" hidden></div>
     <div id="tmWrap">
-      <div class="vh"><div><span id="tmKind" hidden></span><h2 id="tmTitle"></h2><p class="sub" id="tmDesc"></p></div><div class="acts2"><select class="in" id="teamSel" style="width:auto;padding:7px 10px;font-size:14px" aria-label="팀 고르기"></select><a class="btn sm line" id="repoLink" target="_blank" rel="noopener">GitHub</a></div></div>
+      <div class="vh"><div><span id="tmKind" hidden></span><h2 id="tmTitle"></h2><p class="sub" id="tmDesc"></p></div><div class="acts2"><button class="btn sm line" id="tmEdit" type="button" hidden>팀 설정</button><select class="in" id="teamSel" style="width:auto;padding:7px 10px;font-size:14px" aria-label="팀 고르기"></select><a class="btn sm line" id="repoLink" target="_blank" rel="noopener">GitHub</a></div></div>
       <div class="seg tmtab" id="tmTab"><button class="on" data-t="docs">문서</button><button data-t="sched">일정</button><button data-t="board">보드</button><button data-t="people">멤버</button></div>
-      <div class="tm" data-t="docs"><div class="docs"><aside class="panel tree"><div class="ph"><span>PAGES</span><button type="button" id="pgAdd">새 페이지</button></div><div id="tree"></div></aside><article class="panel page" id="page"></article></div></div>
-      <div class="tm" data-t="sched" hidden><div class="grid"><div class="panel c12"><div class="ph"><span>TIMELINE</span><button type="button" id="evAdd">일정 추가</button></div><div class="tl" id="tl"></div></div><div class="panel c12"><div class="ph"><span id="tsSum">UPCOMING</span><span class="meta">팀 일정은 전체 '일정' 달력에도 보여요</span></div><div class="rows" id="tsList"></div></div></div></div>
-      <div class="tm" data-t="board" hidden><div class="acts2" style="justify-content:flex-end;margin-bottom:12px"><button class="btn sm solid" id="addCard" type="button">할 일 추가</button></div><div class="kanban" id="kanban"></div><p class="demo">카드를 끌어서 옮기거나, 눌러서 상태를 바꿀 수 있어요</p></div>
-      <div class="tm" data-t="people" hidden><div class="grid"><div class="panel c7"><div class="ph"><span id="ppSum">MEMBERS</span></div><div class="rows" id="ppList"></div></div><div class="panel c5"><div class="ph"><span>REQUESTS</span></div><div class="rows" id="ppReq"></div></div></div></div>
+      <div class="tm" data-t="docs"><div class="docs"><aside class="panel tree"><div class="ph"><span>페이지</span><button type="button" id="pgAdd">새 페이지</button></div><div id="tree"></div></aside><article class="panel page" id="page"></article></div></div>
+      <div class="tm" data-t="sched" hidden><div class="grid"><div class="panel c12"><div class="ph"><span>타임라인</span><button type="button" id="evAdd">일정 추가</button></div><div class="tl" id="tl"></div></div><div class="panel c12"><div class="ph"><span id="tsSum">다가오는 일정</span><span class="meta">팀 일정은 전체 '일정' 달력에도 보입니다</span></div><div class="rows" id="tsList"></div></div></div></div>
+      <div class="tm" data-t="board" hidden><div class="acts2" style="justify-content:flex-end;margin-bottom:12px"><button class="btn sm solid" id="addCard" type="button">할 일 추가</button></div><div class="kanban" id="kanban"></div><p class="demo">카드를 끌어서 옮기거나, 눌러서 상태를 바꿀 수 있습니다</p></div>
+      <div class="tm" data-t="people" hidden><div class="grid"><div class="panel c7"><div class="ph"><span id="ppSum">멤버</span></div><div class="rows" id="ppList"></div></div><div class="panel c5"><div class="ph"><span>지원 요청</span></div><div class="rows" id="ppReq"></div></div></div></div>
     </div>
   </section>
-
-  <!-- 팀 편성 -->

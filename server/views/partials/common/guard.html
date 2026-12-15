@@ -1,0 +1,47 @@
+<script nonce="<%= locals.nonce %>">
+/* 브라우저 확인 (tools/security.js 와 짝)
+   1) 서버가 준 문제(nonce)로 작은 작업 증명: SHA-256(nonce:n) 이 0 세 개로 시작하는 n 찾기
+   2) 브라우저 특징(화면, 시간대, 글꼴 렌더링 등)을 해시 하나(fp)로. 원래 값은 보내지 않음
+   통과하면 서버가 쿠키를 줌. 글쓰기, 로그인처럼 바꾸는 요청은 이 쿠키가 있어야 받아 줌 */
+(()=>{
+  const enc=new TextEncoder();
+  const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const sha=async s=>hex(await crypto.subtle.digest('SHA-256',enc.encode(s)));
+  function traits(){
+    const n=navigator, s=screen, t=[n.userAgent,n.language,(n.languages||[]).join(','),n.platform,n.hardwareConcurrency,n.deviceMemory,n.maxTouchPoints,
+      s.width+'x'+s.height+'x'+s.colorDepth,devicePixelRatio,Intl.DateTimeFormat().resolvedOptions().timeZone,new Date().getTimezoneOffset()];
+    try{ const c=document.createElement('canvas'); c.width=220; c.height=40; const g=c.getContext('2d');
+      g.textBaseline='top'; g.font='15px sans-serif'; g.fillStyle='#0b7f93'; g.fillRect(2,2,60,20); g.fillStyle='#e9dfcb'; g.fillText('bada 바다 <~/>',4,8);
+      g.globalCompositeOperation='multiply'; g.fillStyle='rgba(200,85,61,.6)'; g.beginPath(); g.arc(90,20,16,0,7); g.fill(); t.push(c.toDataURL()); }catch(e){ t.push('nocanvas'); }
+    t.push([n.pdfViewerEnabled,n.cookieEnabled,(n.plugins||[]).length,matchMedia('(pointer:coarse)').matches,matchMedia('(prefers-color-scheme:dark)').matches].join('|'));   /* WebGL 은 바다가 쓰므로 새로 만들지 않음 */
+    return t.join('~');
+  }
+  let ok=document.cookie.split('; ').includes('bada_cv=1'), running=null;
+  async function run(){
+    if(!(window.crypto&&crypto.subtle)) throw new Error('이 브라우저는 확인 기능을 지원하지 않습니다');
+    const c=await (await fetch('/api/challenge',{credentials:'same-origin',cache:'no-store'})).json(), pre='0'.repeat(c.zeros);
+    let n=0; while(!(await sha(c.nonce+':'+n)).startsWith(pre)) n++;
+    const fp=await sha(traits());
+    const r=await fetch('/api/challenge',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({nonce:c.nonce,n,fp,info:{scr:screen.width+'x'+screen.height+'@'+devicePixelRatio,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,lang:navigator.language}})});
+    if(!r.ok) throw new Error('확인 실패'); ok=true;
+  }
+  const ready=()=>ok?Promise.resolve():(running=running||run().finally(()=>{ running=null; }));
+  window.badaGuard={ready,redo:()=>{ ok=false; return ready(); }};
+  if(!ok) ready().catch(()=>{});   /* 바로 시작 (작업 증명은 50ms 안팎) */
+
+  /* 같은 사이트로 보내는 바꾸는 요청은 확인이 끝난 뒤에. 서버가 '확인 필요'라고 하면 한 번 다시 확인하고 다시 보냄 */
+  const f0=window.fetch.bind(window);
+  window.fetch=async(input,init={})=>{
+    const url=new URL(typeof input==='string'?input:input.url,location.href), m=(init.method||(input.method)||'GET').toUpperCase();
+    if(url.origin!==location.origin||['GET','HEAD'].includes(m)||url.pathname==='/api/challenge') return f0(input,init);
+    await ready().catch(()=>{});
+    const r=await f0(input,init);
+    if(r.status===403){ const j=await r.clone().json().catch(()=>null); if(j&&j.challenge){ await window.badaGuard.redo().catch(()=>{}); return f0(input,init); } }
+    return r;
+  };
+  /* 일반 폼 전송도 확인이 끝난 뒤에 */
+  document.addEventListener('submit',e=>{ const f=e.target; if(ok||!f.hasAttribute('data-guard')||e.defaultPrevented) return;
+    e.preventDefault(); ready().catch(()=>{}).then(()=>f.submit()); },true);
+})();
+</script>
