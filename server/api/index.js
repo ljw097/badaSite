@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const db = require('../tools/db');
 const { verifyPassword, hashPassword, isMember } = require('../tools/auth');
-const { insideData, outsideData, appCode, sidToGrade, getSetting } = require('../tools/data');
+const { insideData, outsideData, appCode, sidToGrade, getSetting, findApplication, checkApplication, APP_EDITABLE } = require('../tools/data');
 const { loadTracks } = require('../tools/tracks');
 const sec = require('../tools/security');
 // 없는 계정에도 같은 시간이 걸리게 (아이디가 있는지 응답 시간으로 알아내는 것 방지)
@@ -103,6 +103,20 @@ router.get('/apply', async (req, res) => {
     const data = { tracks: [], trackError: false, slots: null, signedIn: !!req.user };
     try { data.tracks = await applyTracks(); } catch (e) { console.error('[apply] tracks', e.message); data.trackError = true; }
     try { data.slots = await getSetting('applySlots', null); } catch (e) { /* 면접 시간은 따로 안내 */ }
+    // 로그인한 지원자가 이미 낸 지원서가 있으면: 접수 단계면 불러와서 고치게, 아니면 고칠 수 없다고 안내
+    if (req.user && req.user.type === 'applicant') {
+        try {
+            const a = await findApplication(req.user);
+            if (a) {
+                const arr = v => { try { return Array.isArray(v) ? v : JSON.parse(v || '[]'); } catch { return []; } };
+                data.existing = {
+                    id: appCode(a), editable: APP_EDITABLE.includes(a.status),
+                    fields: { name: a.name, sid: a.sid, phone: a.phone, email: a.email, tracks: arr(a.tracks), level: a.level || '',
+                              langs: arr(a.langs), motive: a.motive || '', build: a.build || '', link: a.link || '', slots: arr(a.slots) },
+                };
+            }
+        } catch (e) { console.error('[apply] existing', e.message); }
+    }
     res.render('apply', { data });
 });
 
@@ -120,11 +134,21 @@ router.post('/apply', async (req, res) => {
     if (!app.name || !app.sid || !app.phone || !app.email) {
         return res.status(400).json({ ok: false, message: '이름, 학번, 연락처, 이메일을 모두 적어 주세요.' });
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(app.email)) {
-        return res.status(400).json({ ok: false, message: '이메일 형식이 올바르지 않습니다.' });
-    }
-    if (!app.tracks.length || app.tracks.length > 2) {
-        return res.status(400).json({ ok: false, message: '트랙을 1~2개 골라 주세요.' });
+    const bad = checkApplication(app);
+    if (bad) return res.status(400).json({ ok: false, ...bad });
+    // 로그인한 지원자가 이미 낸 지원서가 있으면 새로 만들지 않고 그 지원서를 고침
+    const mine = req.user ? await findApplication(req.user) : null;
+    if (mine) {
+        if (!APP_EDITABLE.includes(mine.status)) return res.status(409).json({ ok: false, message: '운영진이 이미 지원서를 검토하고 있어 고칠 수 없습니다. 바꿀 내용은 운영진에게 알려 주세요.' });
+        const open = (await applyTracks()).map(t => t.id);
+        if (app.tracks.some(t => !open.includes(t))) return res.status(400).json({ ok: false, message: '지금 지원을 받지 않는 트랙이 있습니다. 새로고침 후 다시 골라 주세요.' });
+        await db.query(
+            `UPDATE applications SET name = ?, sid = ?, phone = ?, email = ?, tracks = ?, level = ?, langs = ?, motive = ?, build = ?, link = ?, slots = ?
+             WHERE id = ? AND uid = ?`,
+            [app.name, app.sid, app.phone, app.email, JSON.stringify(app.tracks), app.level, JSON.stringify(app.langs),
+             app.motive, app.build, app.link, JSON.stringify(app.slots), mine.id, req.user.id]
+        );
+        return res.json({ ok: true, id: appCode(mine), updated: true });
     }
     const dupFp = await sec.limitByFp(req, 'apply', 2, 24, '오늘 이 브라우저에서 지원서를 여러 번 제출했습니다. 수정할 내용이 있으면 운영진에게 문의하세요.');
     if (dupFp) return res.status(429).json({ ok: false, message: dupFp });

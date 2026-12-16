@@ -49,6 +49,16 @@ router.delete('/events/:id/join', h(async (req, res) => {
     res.json({ ok: true });
 }));
 
+/* 내 지원: 지원 취소 (결과가 나오기 전까지). 계정은 남음 */
+router.delete('/application', h(async (req, res) => {
+    if (req.user.type !== 'applicant') return bad(res, 403, '지원자만 쓸 수 있습니다.');
+    const app = await findApplication(req.user);
+    if (!app) return bad(res, 404, '지원서를 찾지 못했습니다.');
+    if (['pass', 'fail'].includes(app.status)) return bad(res, 409, '결과가 나온 지원서는 취소할 수 없습니다.');
+    await db.query('DELETE FROM applications WHERE id = ? AND uid = ?', [app.id, req.user.id]);
+    res.json({ ok: true });
+}));
+
 /* 내 지원: 면접 시간 조정 요청 */
 
 router.post('/application/interview-request', h(async (req, res) => {

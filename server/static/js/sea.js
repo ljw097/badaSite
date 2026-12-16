@@ -376,7 +376,7 @@ const drops=[]; let last=null, drawing=false, lastW=null;
 let tideT=0; const h1=n=>{ const v=Math.sin(n)*43758.5453; return v-Math.floor(v); }, n1=x=>{ const i=Math.floor(x); let f=x-i; f=f*f*(3-2*f); return h1(i)+(h1(i+1)-h1(i))*f; };
 const shoreAt=y=>base+amp*(.04*Math.sin(y*1.1+.6)+.05*(n1(y*1.7+3)-.5)+.022*(n1(y*4.6+11)-.5)+.007*(n1(y*12+5)-.5)+.016*Math.sin(tideT*.045)+.008*Math.sin(tideT*.11+y*.8)+.006*Math.sin(y*2.1-tideT*.07));
 const toWorld=e=>[e.clientX/ch,scrollY/ch+e.clientY/ch];
-addEventListener('pointerdown',e=>{ if(e.button!==0||e.target.closest('a,button,input,summary,details,table,h2,h4,p,.no,.turtle,.panel,.modal,textarea,select,label,.top .hello')) return;
+addEventListener('pointerdown',e=>{ if(e.button!==0||e.target.closest('a,button,input,summary,details,table,h2,h3,h4,p,.no,.turtle,.panel,.modal,textarea,select,label,.top .hello')) return;
   const wpos=toWorld(e); if(wpos[0]<shoreAt(wpos[1])-.03&&e.pointerType==='mouse'){ drawing=true; lastW=wpos; e.preventDefault(); }
   else drops.push([e.clientX/cw,1-e.clientY/ch,.04,.045]); });
 addEventListener('pointerup',()=>{ drawing=false; lastW=null; });

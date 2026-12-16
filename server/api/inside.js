@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const router = express.Router();
 const db = require('../tools/db');
 const { isMember } = require('../tools/auth');
-const { hm, ms, todayKST, appIdFromCode, normTeam, getSetting, setSetting, json, memberStats } = require('../tools/data');
+const { hm, ms, todayKST, appIdFromCode, normTeam, getSetting, setSetting, json, memberStats, checkApplication } = require('../tools/data');
 const { loadTracks } = require('../tools/tracks');
 
 const bad = (res, status, message, field) => res.status(status).json({ ok: false, message, ...(field ? { field } : {}) });
@@ -482,6 +482,13 @@ router.patch('/applicants/:id', adminOnly, h(async (req, res) => {
         sets.push('score = ?'); vals.push(s);
     }
     if (b.memo !== undefined) { sets.push('memo = ?'); vals.push(str(b.memo, 5000)); }
+    // 기본 정보(이름, 학번, 연락처, 이메일) 오타 고치기
+    const info = {}; for (const k of ['name', 'sid', 'phone', 'email']) if (b[k] !== undefined) info[k] = str(b[k], 100);
+    if (Object.keys(info).length) {
+        const badInfo = checkApplication(info, { partial: true });
+        if (badInfo) return bad(res, 400, badInfo.message, badInfo.field);
+        for (const [k, v] of Object.entries(info)) { sets.push(`${k} = ?`); vals.push(v); }
+    }
     if (b.interviewAt !== undefined) {
         const at = b.interviewAt ? String(b.interviewAt) : null;
         if (at && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(at)) return bad(res, 400, '면접 시간 형식이 올바르지 않습니다.');

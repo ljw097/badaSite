@@ -2,6 +2,8 @@
 $$('doneArt').innerHTML=successHTML();
 const STEPS=[{d:'01',t:'기본 정보'},{d:'02',t:'관심 트랙'},{d:'03',t:'자기소개'},{d:'04',t:'면접 가능 시간'},{d:'05',t:'확인하고 제출'}];
 let step=0, maxStep=0;
+/* 로그인한 지원자가 이미 낸 지원서: 접수 단계면 불러와 고치고, 검토가 시작됐으면 고칠 수 없다고 안내 */
+const EX=(window.BADA_DATA||{}).existing||null, EDIT=!!(EX&&EX.editable), SUBMIT_LABEL=EDIT?'수정 저장':'지원서 보내기';
 const KEY='bada_apply_draft';
 
 /* 선택지 생성 */
@@ -30,10 +32,10 @@ function go(i,focus=true){ step=i; maxStep=Math.max(maxStep,i);
   document.querySelectorAll('.step').forEach(f=>f.hidden=+f.dataset.step!==i);
   $$('bar').style.setProperty('--v',(i/(STEPS.length-1)*100)+'%'); $$('stepNo').textContent=`${i+1} / ${STEPS.length}`;
   $$('back').style.visibility=i===0?'hidden':'visible';
-  $$('nextBtn').querySelector('.bt').textContent=i===STEPS.length-1?'지원서 보내기':'다음';
+  $$('nextBtn').querySelector('.bt').textContent=i===STEPS.length-1?SUBMIT_LABEL:'다음';
   if(i===STEPS.length-1) buildReview();
   renderSteps(); save();
-  if(focus){ const h=document.querySelector(`.step[data-step="${i}"] h1`); h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); const pr=$$('panel').getBoundingClientRect(); if(pr.top<70) window.scrollTo({top:scrollY+pr.top-90,behavior:'smooth'}); } relayout(); }
+  if(focus){ const h=document.querySelector(`.step[data-step="${i}"] h2,.step[data-step="${i}"] h1`); if(h){ h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); } const pr=$$('panel').getBoundingClientRect(); if(pr.top<70) window.scrollTo({top:scrollY+pr.top-90,behavior:'smooth'}); } relayout(); }
 $$('back').onclick=()=>go(Math.max(0,step-1));
 
 /* 입력 보조 */
@@ -44,7 +46,8 @@ $$('tracks').addEventListener('change',e=>{ const on=[...document.querySelectorA
   if(on.length>CONFIG.apply.maxTracks){ e.target.checked=false; toast(`트랙은 최대 ${CONFIG.apply.maxTracks}개까지 고를 수 있습니다.`); } });
 
 /* 검증 */
-const val=n=>{ const els=document.querySelectorAll(`[name="${n}"]`); if(!els.length) return ''; if(els[0].type==='checkbox'&&els.length>1||n==='tracks'||n==='langs'||n==='slots') return [...els].filter(e=>e.checked).map(e=>e.value); if(els[0].type==='radio') return ([...els].find(e=>e.checked)||{}).value||''; if(els[0].type==='checkbox') return els[0].checked; return els[0].value.trim(); };
+const MULTI=['tracks','langs','slots'];   // 여러 개 고르는 칸: 고를 항목이 없어도(예: 면접 시간 미정) 항상 배열
+const val=n=>{ const els=document.querySelectorAll(`[name="${n}"]`); if(!els.length) return MULTI.includes(n)?[]:''; if(els[0].type==='checkbox'&&els.length>1||n==='tracks'||n==='langs'||n==='slots') return [...els].filter(e=>e.checked).map(e=>e.value); if(els[0].type==='radio') return ([...els].find(e=>e.checked)||{}).value||''; if(els[0].type==='checkbox') return els[0].checked; return els[0].value.trim(); };
 const RULES={
   0:{name:v=>v.length<2?'이름을 입력하세요.':'', sid:v=>!/^\d{5}$/.test(v)?'학번 5자리를 입력하세요. (예: 20512)':'', phone:v=>!/^01[0-9]-\d{3,4}-\d{4}$/.test(v)?'연락처를 010-0000-0000 형식으로 입력하세요.':'', email:v=>!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)?'이메일 형식을 확인하세요.':''},
   1:{tracks:v=>!v.length?'관심 트랙을 1개 이상 고르세요.':'', level:v=>!v?'지금 수준을 골라 주세요.':''},
@@ -64,7 +67,7 @@ document.addEventListener('change',()=>scheduleSave());
 const FIELDS=['name','sid','phone','email','tracks','level','langs','motive','build','link','slots'];
 let st=null; function scheduleSave(){ clearTimeout(st); st=setTimeout(save,500); }
 const DRAFT_TTL=24*3600e3;   // 공용 컴퓨터를 생각해 임시저장은 하루만 보관
-function save(){ try{ const d={step,maxStep,at:Date.now()}; FIELDS.forEach(n=>d[n]=val(n)); localStorage.setItem(KEY,JSON.stringify(d));
+function save(){ if(EDIT) return; try{ const d={step,maxStep,at:Date.now()}; FIELDS.forEach(n=>d[n]=val(n)); localStorage.setItem(KEY,JSON.stringify(d));
   const t=new Date(); $$('saved').textContent=`임시저장됨 ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`; $$('clearDraft').hidden=false; }catch(e){} }
 function restore(){ try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(!d) return false;
   if(!d.at||Date.now()-d.at>DRAFT_TTL){ localStorage.removeItem(KEY); return false; }
@@ -95,7 +98,8 @@ $$('apForm').addEventListener('submit',async e=>{ e.preventDefault();
       if(!r.ok||res.ok===false) throw new Error(res.message||'제출하지 못했습니다. 잠시 후 다시 시도해 주세요.'); }
     try{ localStorage.removeItem(KEY); }catch(err){}
     $$('apForm').hidden=true; $$('done').hidden=false;
-    $$('doneText').textContent=`${data.name}님, 지원해 주셔서 고맙습니다. 결과는 ${CONFIG.apply.resultDate} ${data.email}로 알려드리겠습니다.`;
+    $$('doneText').textContent=res.updated?`${data.name}님, 지원서를 고쳤습니다. 운영진이 검토를 시작하기 전까지는 다시 고칠 수 있습니다.`:`${data.name}님, 지원해 주셔서 고맙습니다. 결과는 ${CONFIG.apply.resultDate} ${data.email}로 알려드리겠습니다.`;
+    if(res.updated){ const h=qs('#done h1'); if(h) h.textContent='지원서를 고쳤습니다.'; }
     $$('doneId').textContent=res.id?`접수 번호 ${res.id}`:`접수 시각 ${new Date().toLocaleString('ko-KR')}`;
     /* 로그인 안 한 지원자: 가입해야 지원 현황을 볼 수 있음. 학번, 이메일을 가입 화면에 미리 채워 둠 (주소에 남기지 않게 sessionStorage) */
     if(!(window.BADA_DATA||{}).signedIn){ try{ sessionStorage.setItem('bada_signup_prefill',JSON.stringify({id:data.sid,name:data.name,email:data.email})); }catch(_){}
@@ -105,7 +109,7 @@ $$('apForm').addEventListener('submit',async e=>{ e.preventDefault();
     const dn=$$('done'); dn.classList.remove('play'); void dn.offsetWidth; dn.classList.add('play'); playSuccess(dn); relayout();
     window.scrollTo({top:Math.max(0,scrollY+$$('panel').getBoundingClientRect().top-90),behavior:'smooth'});
   }catch(err){ $$('formErr').textContent=err.message||'서버에 연결할 수 없습니다.'; }
-  btn.disabled=false; btn.classList.remove('loading'); btn.querySelector('.bt').textContent='지원서 보내기'; });
+  btn.disabled=false; btn.classList.remove('loading'); btn.querySelector('.bt').textContent=SUBMIT_LABEL; });
 /* Enter로 다음 (textarea 제외) */
 $$('apForm').addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'){ e.preventDefault(); $$('nextBtn').click(); } });
 
@@ -113,4 +117,10 @@ $$('apForm').addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagNam
 $$('clearDraft').addEventListener('click',e=>{ const b=e.currentTarget;
   if(!b.dataset.arm){ b.dataset.arm='1'; b.textContent='한 번 더 누르면 지워집니다'; setTimeout(()=>{ delete b.dataset.arm; b.textContent='임시저장 지우기'; },4000); return; }
   try{ localStorage.removeItem(KEY); }catch(err){} location.reload(); });
-if(openNow){ const r=restore(); go(r===false?0:Math.min(r,STEPS.length-1),false); if(r!==false) toast('작성하던 지원서를 불러왔습니다. 본인 것이 아니면 \'임시저장 지우기\'를 눌러 주세요.'); }
+function fill(d){ FIELDS.forEach(n=>{ const v=d[n]; document.querySelectorAll(`[name="${n}"]`).forEach(el=>{ if(el.type==='checkbox'||el.type==='radio') el.checked=Array.isArray(v)?v.includes(el.value):v===el.value; else if(v!=null) el.value=v; }); });
+  document.querySelectorAll('.cnt').forEach(c=>c._up&&c._up()); }
+if(EX&&!EDIT){ $$('apForm').hidden=true; const c=$$('closed'); c.hidden=false;
+  c.innerHTML=`<h1>이미 낸 지원서가 있습니다.</h1><p>운영진이 지원서를 검토하고 있어 지금은 고칠 수 없습니다. 바꿀 내용은 운영진에게 알려 주세요.</p><div class="acts2" style="justify-content:center;margin-top:22px"><a class="btn solid" href="/application">지원 현황 보기</a></div>`; }
+else if(EDIT&&openNow){ fill(EX.fields); maxStep=STEPS.length-1; go(STEPS.length-1,false);
+  const h=qs('.hello h1'), p=qs('.hello h1+p'); if(h) h.textContent='지원서 고치기'; if(p) p.textContent=`접수 번호 ${EX.id}. 운영진이 검토를 시작하기 전까지 고칠 수 있습니다.`; document.title='지원서 고치기 · BADA'; }
+else if(openNow){ const r=restore(); go(r===false?0:Math.min(r,STEPS.length-1),false); if(r!==false) toast('작성하던 지원서를 불러왔습니다. 본인 것이 아니면 \'임시저장 지우기\'를 눌러 주세요.'); }

@@ -209,6 +209,24 @@ async function insideData(user) {
 
 /* 비부원 화면 (outside) */
 
+/* 지원서 검사: 지원서 화면(apply.js)의 RULES 와 같은 조건. 틀리면 { field, message } */
+const APP_EDITABLE = ['new'];   // 지원자가 직접 고칠 수 있는 상태 (운영진이 검토를 시작하기 전)
+function checkApplication(a, { partial = false } = {}) {
+    const has = k => !partial || a[k] !== undefined;
+    if (has('name') && !/^[가-힣A-Za-z][가-힣A-Za-z .'-]{0,19}$/.test(a.name || '')) return { field: 'name', message: '이름은 한글 또는 영문 20자 이내로 적어 주세요.' };
+    if (has('sid') && !/^\d{5}$/.test(a.sid || '')) return { field: 'sid', message: '학번 5자리를 적어 주세요. (예: 20512)' };
+    if (has('phone') && !/^01[016789]-?\d{3,4}-?\d{4}$/.test(a.phone || '')) return { field: 'phone', message: '연락처를 010-0000-0000 형식으로 적어 주세요.' };
+    if (has('email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email || '')) return { field: 'email', message: '이메일 형식이 올바르지 않습니다.' };
+    if (partial) return null;
+    if (!a.tracks.length || a.tracks.length > 2) return { field: 'tracks', message: '트랙을 1~2개 골라 주세요.' };
+    if (!['0', '1', '2', '3'].includes(a.level)) return { field: 'level', message: '지금 수준을 골라 주세요.' };
+    if (a.motive.length < 100 || a.motive.length > 600) return { field: 'motive', message: '지원 동기는 100~600자로 적어 주세요.' };
+    if (a.build.length > 300) return { field: 'build', message: '만들어 보고 싶은 것은 300자 이내로 적어 주세요.' };
+    if (a.link && !/^https?:\/\/\S+\.\S+$/.test(a.link)) return { field: 'link', message: 'https:// 로 시작하는 주소를 적어 주세요.' };
+    if (a.langs.length > 20 || a.slots.length > 60) return { field: 'langs', message: '고른 항목이 너무 많습니다.' };
+    return null;
+}
+
 async function findApplication(user) {
     const [rows] = await db.query(
         'SELECT * FROM applications WHERE uid = ? ORDER BY created_at DESC LIMIT 1',
@@ -348,5 +366,5 @@ async function outsideData(user) {
 
 module.exports = {
     dt, day, hm, ms, todayKST, appCode, appIdFromCode, sidToGrade,
-    json, getSetting, setSetting, normTeam, findApplication, insideData, outsideData, memberStats,
+    json, getSetting, setSetting, normTeam, findApplication, checkApplication, APP_EDITABLE, insideData, outsideData, memberStats,
 };

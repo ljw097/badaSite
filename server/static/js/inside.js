@@ -335,11 +335,16 @@ function viewApp(a){ const row=(k,v)=>v?`<div class="kv"><span>${k}</span><div>$
   const acts=[{label:'닫기',cls:'ghost'}];
   if(a.account&&!isMem(a.accountRole)) acts.push({label:'부원으로 등록',cls:'solid',onClick:()=>{ setTimeout(()=>addMember({uid:a.account,name:a.name,track:a.tracks[0]||'',appId:a.id}),250); }});
   acts.unshift({label:'지원서 삭제',cls:'ghost danger',onClick:()=>{ setTimeout(()=>delApp(a),250); }});
+  acts.splice(1,0,{label:'정보 수정',cls:'line',onClick:()=>{ setTimeout(()=>editAppInfo(a),250); }});
   openModal({title:`${a.name} (${a.id})`,meta:`${a.grade}, ${fmtD(a.at)} 제출, ${AS[a.status][0]}`,body,actions:acts}); }
 function releaseResults(){ const L=apps.filter(a=>['pass','fail'].includes(a.status)&&!a.released), n=k=>L.filter(a=>a.status===k).length;
   confirmModal({title:`결과 ${L.length}건을 발표하시겠습니까?`,meta:`합격 ${n('pass')}명, 불합격 ${n('fail')}명`,
     body:'발표하면 지원자 화면에 합격, 불합격이 바로 보이고 되돌릴 수 없습니다. 발표 전에 상태를 한 번 더 확인해 주세요.',ok:'발표하기',danger:true,
     onOk:async()=>{ await api('/applicants/release',{}); apps.filter(a=>['pass','fail'].includes(a.status)).forEach(a=>a.released=true); drawApps(); toast(`결과 ${L.length}건을 발표했습니다`); }}); }
+function editAppInfo(a){ formModal({title:`${a.name} 기본 정보 수정`,meta:a.id,submit:'저장',
+  fields:[{k:'name',label:'이름',value:a.name,required:true,max:20,half:true},{k:'sid',label:'학번',value:a.sid,required:true,max:5,half:true,check:v=>/^\d{5}$/.test(v)?'':'학번 5자리를 적어 주세요'},
+    {k:'phone',label:'연락처',value:a.phone,required:true,half:true},{k:'email',label:'이메일',value:a.email,required:true,half:true}],
+  onSubmit:async v=>{ await api('/applicants/'+a.id,{name:v.name,sid:v.sid,phone:v.phone,email:v.email},'PATCH'); Object.assign(a,{name:v.name,sid:v.sid,phone:v.phone,email:v.email,grade:/^\d{5}$/.test(v.sid)?`${v.sid[0]}학년 ${+v.sid.slice(1,3)}반`:a.grade}); drawApps(); toast('기본 정보를 고쳤습니다'); }}); }
 function delApp(a){ confirmModal({title:`${a.name} 님의 지원서를 삭제하시겠습니까?`,meta:a.id,body:'지원 내용, 점수, 메모, 면접 시간이 모두 지워지고 되돌릴 수 없습니다. 가입한 계정은 그대로 남습니다.',ok:'삭제',danger:true,
   onOk:async()=>{ await api('/applicants/'+a.id,null,'DELETE'); apps=apps.filter(x=>x!==a); drawApps(); toast('지원서를 삭제했습니다'); }}); }
 function autoIv(){ const tg=apps.filter(a=>a.status==='interview'&&!a.iv);

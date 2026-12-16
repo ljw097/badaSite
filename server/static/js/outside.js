@@ -74,7 +74,11 @@ const RENDER={
     $$('steps').innerHTML=STAGES.map((s,k)=>`<div class="s ${k<i?'done':k===i?'now':''}"><b>${s[1]}</b><span>${fmtD(sd(s[0]))}</span></div>`).join('');
     $$('stageBox').innerHTML=stageBox(); bindStage($$('stageBox'));
     $$('appSummary').innerHTML=[['이름',USER.name],['학년',USER.grade],['희망 트랙',app.track],['제출',fmtDT(app.submittedAt)],['상태',STAGES[i][1]]].map(([k,v])=>`<div class="sum"><span>${k}</span><h3 class="h4">${E(v)}</h3></div>`).join('');
-    $$('editApp').style.display=i<=0?'':'none'; },
+    $$('editApp').style.display=i<=0?'':'none';
+    /* 결과가 나오기 전까지는 지원 취소 */
+    if(app.stage!=='result'&&!document.getElementById('appWithdraw')){ const b=document.createElement('button'); b.type='button'; b.id='appWithdraw'; b.className='btn xs ghost danger'; b.textContent='지원 취소'; b.style.marginTop='14px';
+      $$('appSummary').after(b); b.onclick=()=>confirmModal({title:'지원을 취소하시겠습니까?',meta:`지원번호 ${app.id}`,body:'지원서와 면접 일정이 지워지고 되돌릴 수 없습니다. 계정은 그대로 남아 다시 지원할 수 있습니다.',ok:'지원 취소',danger:true,
+        onOk:async()=>{ await api('/application',null,'DELETE'); toast('지원을 취소했습니다'); setTimeout(()=>location.href='/',900); }}); } },
   events(){ const f=qs('#evFilter .on').dataset.f; const l=evFor().filter(e=>f==='all'||evJoined(e)).sort((a,b)=>a.date.localeCompare(b.date));
     $$('evGrid').innerHTML=l.map(e=>evCard(e)).join('')||`<div class="panel c12"><p class="empty">${f==='all'?'열린 행사가 없습니다':'신청한 행사가 없습니다'}</p></div>`; bindEv($$('evGrid')); },
   projects(){ const ST={live:['운영 중','ok'],build:['개발 중','warn'],arch:['보관','mute']};
