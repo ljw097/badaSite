@@ -9,12 +9,12 @@
 .pw-t:hover{color:var(--ink)}
 .cbx{display:inline-flex;align-items:center;gap:9px;font-size:14px;color:var(--ink2);cursor:pointer;margin:2px 0 4px;user-select:none}
 .cbx input{position:absolute;opacity:0;pointer-events:none}
-.cbx i{width:18px;height:18px;border:1.5px solid var(--rule2);border-radius:var(--rad-s,3px);display:grid;place-items:center;background:#fbf8f1;transition:background .2s,border-color .2s}
-.cbx svg{width:12px;height:12px;fill:none;stroke:#f3ede0;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16;stroke-dashoffset:16;transition:stroke-dashoffset .28s ease .05s}
+.cbx i{width:18px;height:18px;border:1.5px solid var(--rule2);border-radius:var(--rad-s,3px);display:grid;place-items:center;background:var(--field);transition:background .2s,border-color .2s}
+.cbx svg{width:12px;height:12px;fill:none;stroke:var(--paper);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16;stroke-dashoffset:16;transition:stroke-dashoffset .28s ease .05s}
 .cbx input:checked+i{background:var(--ink);border-color:var(--ink)}
 .cbx input:checked+i svg{stroke-dashoffset:0}
 .cbx input:focus-visible+i{outline:2px solid var(--sea);outline-offset:2px}
-.lg-err{min-height:20px;font-size:13.5px;color:#b14a36;margin:8px 0 6px}
+.lg-err{min-height:20px;font-size:13.5px;color:var(--danger);margin:8px 0 6px}
 .lg-btn{width:100%;justify-content:center}
 .lg-btn.loading{opacity:.7;pointer-events:none}
 .lg-help{font-size:13px;color:var(--ink3);margin-top:14px;line-height:1.6}
@@ -25,4 +25,5 @@
 @keyframes lgShake{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 @media (max-width:900px){.lg-grid .c5,.lg-grid .c4{grid-column:1/-1}}
 
+@media (pointer:coarse){.cbx,.su-agree,label:has(> input[type=checkbox]){min-height:44px;align-items:center}.pw-t{min-width:44px;min-height:44px}.draft-x{min-height:44px}}
 </style>

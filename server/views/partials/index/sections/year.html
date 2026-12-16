@@ -1,19 +1,39 @@
 <main class="sub">
   <section class="sec" id="year">
     <div class="rv on-sand">
-      <h2>BADA의 일 년.</h2>
+      <h2>연간 일정</h2>
       <p class="lead">학기 중에는 트랙별로 배우고, 방학과 학기 말에는 프로젝트를 만들고 정리합니다.</p>
-      <table class="tide">
-        <thead><tr><th>시기</th><th>활동</th><th>내용</th></tr></thead>
-        <tbody>
-          <tr><td>03</td><td>시작 <span class="lvl" style="--l:30%"></span></td><td>오리엔테이션과 트랙 배정</td></tr>
-          <tr><td>04 ~ 06</td><td>정기 세션 <span class="lvl" style="--l:60%"></span></td><td>트랙별 세션, 과제, 코드 리뷰</td></tr>
-          <tr><td>07</td><td>해커톤 <span class="lvl" style="--l:100%"></span></td><td>팀을 꾸려 서비스 하나를 끝까지</td></tr>
-          <tr><td>09 ~ 10</td><td>프로젝트 <span class="lvl" style="--l:85%"></span></td><td>실사용자를 위한 개발과 배포</td></tr>
-          <tr><td>11</td><td>전시 <span class="lvl" style="--l:70%"></span></td><td>축제 전시와 시연</td></tr>
-          <tr><td>12</td><td>회고 <span class="lvl" style="--l:20%"></span></td><td>기록을 남기고 다음 기수에게</td></tr>
-        </tbody>
-      </table>
+      <%
+        /* 달마다 하는 일. kind: start 시작·정리, study 정기 세션, event 행사, build 프로젝트 */
+        const plan = {
+          3:  { kind: 'start', title: '시작', desc: '오리엔테이션과 트랙 배정' },
+          4:  { kind: 'study', title: '정기 세션', desc: '트랙별 세션, 과제, 코드 리뷰', range: '4~6월' },
+          5:  { kind: 'study', title: '정기 세션', desc: '트랙별 세션, 과제, 코드 리뷰', range: '4~6월' },
+          6:  { kind: 'study', title: '정기 세션', desc: '트랙별 세션, 과제, 코드 리뷰', range: '4~6월' },
+          7:  { kind: 'event', title: '해커톤', desc: '팀을 꾸려 서비스 하나를 끝까지' },
+          9:  { kind: 'build', title: '프로젝트', desc: '실사용자를 위한 개발과 배포', range: '9~10월' },
+          10: { kind: 'build', title: '프로젝트', desc: '실사용자를 위한 개발과 배포', range: '9~10월' },
+          11: { kind: 'event', title: '전시', desc: '축제 전시와 시연' },
+          12: { kind: 'start', title: '회고', desc: '기록을 남기고 다음 기수에게' },
+        };
+        const nowM = new Date().getMonth() + 1;
+      %>
+      <ol class="yr" aria-label="월별 활동">
+        <% for (let m = 1; m <= 12; m++) { const p = plan[m]; %>
+        <li class="yr-m<%= p ? ' k-' + p.kind : ' off' %><%= m === nowM ? ' now' : '' %>"<%- m === nowM ? ' aria-current="date"' : '' %>>
+          <span class="yr-n"><%= m %>월<% if (m === nowM) { %><em>이번 달</em><% } %></span>
+          <% if (p) { %>
+          <b class="yr-t"><%= p.title %></b>
+          <span class="yr-d"><%= p.desc %></span>
+          <% if (p.range) { %><span class="yr-r"><%= p.range %></span><% } %>
+          <% } else { %>
+          <span class="yr-d">정해진 활동 없음</span>
+          <% } %>
+        </li>
+        <% } %>
+      </ol>
+      <div class="yr-leg" aria-hidden="true"><span class="k-start">시작·정리</span><span class="k-study">정기 세션</span><span class="k-event">행사</span><span class="k-build">프로젝트</span></div>
+      <p class="yr-more">정확한 날짜는 <a href="/calendar" data-r="calendar">모집·행사 일정</a>에서 확인할 수 있습니다.</p>
     </div>
   </section>
   <div class="stage" data-pool="s4" aria-hidden="true"></div>

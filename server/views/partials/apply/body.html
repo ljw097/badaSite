@@ -1,6 +1,6 @@
 <main class="app">
   <div class="top ap-top">
-    <div class="hello"><p class="d"><span id="hdate"></span><span class="sep"></span>신입 부원 모집</p><h1>BADA에 지원하기</h1><p>5단계, 10분이면 충분합니다. 쓰는 동안 이 브라우저에 자동으로 임시저장됩니다.</p></div>
+    <div class="hello"><p class="d"><span id="hdate"></span><span class="sep"></span>신입 부원 모집</p><h1>BADA에 지원하기</h1><p>5단계, 10분이면 충분합니다. 쓰는 동안 이 브라우저에 하루 동안 임시저장됩니다.</p></div>
     <div class="stage" data-pool="app" aria-hidden="true"></div>
   </div>
   <div class="ap-grid">
@@ -9,12 +9,13 @@
       <div class="prog"><div class="bar" id="bar" style="--v:0%"><i></i></div><span class="meta" id="stepNo">1 / 5</span></div>
       <ol class="steps" id="steps"></ol>
       <div class="meta" id="saved" aria-live="polite"></div>
+      <button type="button" class="draft-x" id="clearDraft" hidden>임시저장 지우기</button>
     </aside>
     <section class="panel ap-panel" id="panel">
     <form id="apForm" novalidate autocomplete="on">
       <!-- 1. 기본 정보 -->
       <fieldset class="step" data-step="0">
-        <h1>기본 정보를 입력해 주세요.</h1>
+        <h2>기본 정보를 입력해 주세요.</h2>
         <div class="g2">
           <div class="field" data-f="name"><label for="name">이름</label><input class="in" id="name" name="name" autocomplete="name" placeholder="홍길동" required><span class="msg"></span></div>
           <div class="field" data-f="sid"><label for="sid">학번 <small>5자리</small></label><input class="in" id="sid" name="sid" inputmode="numeric" maxlength="5" placeholder="20512" required><span class="msg"></span></div>
@@ -25,18 +26,18 @@
 
       <!-- 2. 트랙 -->
       <fieldset class="step" data-step="1" hidden>
-        <h1>관심 있는 트랙을 골라 주세요.</h1>
+        <h2>관심 있는 트랙을 골라 주세요.</h2>
         <p class="sub">관심 있는 트랙을 1~2개 고르세요. 들어온 뒤에 바꿔도 괜찮습니다.</p>
-        <div class="field" data-f="tracks"><span class="flabel">관심 트랙 <small>최대 2개</small></span>
-          <div class="tracks" id="tracks"></div><span class="msg"></span></div>
-        <div class="field" data-f="level"><span class="flabel">지금 나의 수준</span>
-          <div class="levels" id="levels"></div><span class="msg"></span></div>
-        <div class="field"><span class="flabel">써 본 언어와 도구 <small>선택</small></span><div class="tags" id="langs"></div></div>
+        <div class="field" data-f="tracks"><span class="flabel" id="lb_tracks">관심 트랙 <small>최대 2개</small></span>
+          <div class="tracks" id="tracks" role="group" aria-labelledby="lb_tracks"></div><span class="msg"></span></div>
+        <div class="field" data-f="level"><span class="flabel" id="lb_level">지금 나의 수준</span>
+          <div class="levels" id="levels" role="radiogroup" aria-labelledby="lb_level"></div><span class="msg"></span></div>
+        <div class="field"><span class="flabel" id="lb_langs">써 본 언어와 도구 <small>선택</small></span><div class="tags" id="langs" role="group" aria-labelledby="lb_langs"></div></div>
       </fieldset>
 
       <!-- 3. 자기소개 -->
       <fieldset class="step" data-step="2" hidden>
-        <h1>왜 BADA에 지원하십니까?</h1>
+        <h2>왜 BADA에 지원하십니까?</h2>
         <div class="field" data-f="motive"><label for="motive">지원 동기 <small>100~600자</small></label>
           <textarea class="in" id="motive" name="motive" maxlength="600" placeholder="BADA에서 무엇을 배우고, 무엇을 해보고 싶은지 자유롭게 적어 주세요." required></textarea>
           <div class="hintx"><span class="msg"></span><span class="cnt" data-for="motive">0 / 600</span></div></div>
@@ -44,19 +45,19 @@
           <textarea class="in" id="build" name="build" maxlength="300" placeholder="예: 급식 메뉴를 알려주는 앱, 교내 분실물 찾기 서비스"></textarea>
           <div class="hintx"><span class="msg"></span><span class="cnt" data-for="build">0 / 300</span></div></div>
         <div class="field" data-f="link"><label for="link">GitHub나 포트폴리오 링크 <small>선택</small></label>
-          <input class="in" id="link" name="link" type="url" placeholder="https://github.com/아이디"><span class="msg"></span></div>
+          <input class="in" id="link" name="link" type="url" autocomplete="url" placeholder="https://github.com/아이디"><span class="msg"></span></div>
       </fieldset>
 
       <!-- 4. 면접 시간 -->
       <fieldset class="step" data-step="3" hidden>
-        <h1>면접 가능한 시간을<br>모두 골라 주세요.</h1>
+        <h2>면접 가능한 시간을<br>모두 골라 주세요.</h2>
         <p class="sub">면접 시간은 운영진이 정해서 알려 드립니다. 가능한 시간을 많이 고를수록 배정이 쉽습니다.</p>
-        <div class="field" data-f="slots"><div class="slots" id="slots"></div><span class="msg"></span></div>
+        <div class="field" data-f="slots"><div class="slots" id="slots" role="group" aria-label="면접 가능한 시간"></div><span class="msg"></span></div>
       </fieldset>
 
       <!-- 5. 확인 -->
       <fieldset class="step" data-step="4" hidden>
-        <h1>마지막으로 확인해 주세요.</h1>
+        <h2>마지막으로 확인해 주세요.</h2>
         <div class="review" id="review"></div>
         <div class="field" data-f="agree">
           <label class="check cbx"><input type="checkbox" id="agree" name="agree" required><span class="box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l3 3 6-6.8"/></svg></span><span>개인정보 수집 및 이용에 동의합니다. <small>(필수)</small></span></label>

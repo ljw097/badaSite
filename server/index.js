@@ -13,6 +13,8 @@ app.set('trust proxy', 'loopback');
 
 const sec = require('./tools/security');
 app.use(sec.headers);
+// 화면 스크립트: 주소에 내용 해시(?v=)가 붙으므로 1년 캐시 (tools/assets.js)
+app.use('/js', express.static(path.join(__dirname, 'static/js'), { maxAge: '365d', immutable: true }));
 app.use(express.static(path.join(__dirname + '/static')));   // 정적 파일은 세션, 로그 없이 바로
 
 // 세션은 MariaDB(sessions 테이블, 자동 생성)에 저장: 서버를 재시작해도 로그인 유지
@@ -44,6 +46,7 @@ const port = process.env.PORT || 3000;
 app.use(express.json({ limit: '1mb' }));   // 팀 문서를 통째로 저장해서 넉넉하게
 app.use(express.urlencoded({ extended: false, limit: '50kb' }));
 app.set('view engine', 'ejs');
+app.locals.asset = require('./tools/assets').asset;   // 템플릿에서 asset('/js/x.js')
 app.set('views', __dirname + '/views');
 
 app.use(attachUser);

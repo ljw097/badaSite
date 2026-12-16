@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const router = express.Router();
 const db = require('../tools/db');
 const { isMember } = require('../tools/auth');
-const { hm, ms, todayKST, appIdFromCode, normTeam, setSetting, json, memberStats } = require('../tools/data');
+const { hm, ms, todayKST, appIdFromCode, normTeam, getSetting, setSetting, json, memberStats } = require('../tools/data');
 const { loadTracks } = require('../tools/tracks');
 
 const bad = (res, status, message, field) => res.status(status).json({ ok: false, message, ...(field ? { field } : {}) });
@@ -494,6 +494,15 @@ router.patch('/applicants/:id', adminOnly, h(async (req, res) => {
     const [r] = await db.query(`UPDATE applications SET ${sets.join(', ')} WHERE id = ?`, [...vals, id]);
     if (!r.affectedRows) return bad(res, 404, '없는 지원서입니다.');
     res.json({ ok: true });
+}));
+
+// 결과 발표: 지금 합격/불합격인 지원서를 모두 지원자 화면에 공개
+router.post('/applicants/release', adminOnly, h(async (req, res) => {
+    const [rows] = await db.query("SELECT id FROM applications WHERE status IN ('pass', 'fail')");
+    const prev = asArr(await getSetting('resultsReleased', []));
+    const ids = [...new Set([...prev, ...rows.map(r => r.id)])];
+    await setSetting('resultsReleased', ids);
+    res.json({ ok: true, released: rows.length - rows.filter(r => prev.includes(r.id)).length });
 }));
 
 // 지원서 삭제. 연결된 계정은 남음

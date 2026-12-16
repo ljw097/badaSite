@@ -160,7 +160,9 @@ async function insideData(user) {
 
     if (admin) {
         const [apps] = await db.query('SELECT a.*, u.role AS account_role FROM applications a LEFT JOIN users u ON u.uid = a.uid ORDER BY a.created_at DESC');
+        const released = new Set(asArr(await getSetting('resultsReleased', [])));
         data.applicants = apps.map(a => ({
+            released: released.has(a.id),
             id: appCode(a), name: a.name, grade: sidToGrade(a.sid),
             track: asArr(a.tracks).map(tn).join(', '),
             at: day(a.created_at), status: a.status, score: a.score, memo: a.memo || '',
@@ -229,6 +231,8 @@ async function applicationView(user) {
     if (!a) return null;   // 화면에서 '아직 접수된 지원서가 없습니다'
 
     const stage = { new: 'submitted', review: 'review', interview: 'interview', pass: 'result', fail: 'result' }[a.status];
+    // 합격/불합격은 운영진이 '결과 발표'를 누른 지원서만 지원자에게 보임 (settings.resultsReleased: 지원서 id 목록)
+    const released = asArr(await getSetting('resultsReleased', [])).includes(a.id);
     return {
         id: appCode(a),
         track: asArr(a.tracks).map(await trackNamer()).join(', '),
@@ -240,7 +244,7 @@ async function applicationView(user) {
             note: await getSetting('interviewNote', ''),
         } : null,
         interviewRequest: a.iv_request ? { reason: a.iv_request } : null,
-        result: ['pass', 'fail'].includes(a.status) ? a.status : null,
+        result: released && ['pass', 'fail'].includes(a.status) ? a.status : null,
     };
 }
 

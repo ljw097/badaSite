@@ -1,7 +1,7 @@
 <!-- 인트로 영상 (첫 화면 / 에만) -->
 <script nonce="<%= locals.nonce %>">document.body.classList.add('locked')</script>
-<div id="intro" role="button" tabindex="0" aria-label="인트로 영상 건너뛰기">
+<div id="intro" role="dialog" aria-modal="true" aria-label="인트로 영상">
   <video id="introVideo" muted playsinline autoplay preload="auto"></video>
-  <div class="intro-ui"><span hidden="true">BADA</span><span style="display:flex;gap:12px;align-items:center"><button type="button" id="snd" hidden="true">소리 끔</button><span class="skip">누르거나 Esc를 눌러 건너뛰기</span></span></div>
+  <div class="intro-ui"><span hidden="true">BADA</span><span style="display:flex;gap:12px;align-items:center"><button type="button" id="snd" hidden="true">소리 끔</button><button type="button" class="skip" id="skipIntro">건너뛰기 (Esc)</button></span></div>
   <div class="intro-prog" id="introProg"></div>
 </div>
